@@ -1,0 +1,425 @@
+{
+  "id": "lincoln-brewster-miraculum",
+  "instrument": "electric-guitar",
+  "artist": "Lincoln Brewster",
+  "song": "Miraculum",
+  "title": "Miraculum",
+  "summary": "A bright, hard-driven Marshall Plexi with two drives in front, a light echo on every beat and a long reverb. The amp follows a second-hand description of Lincoln Brewster's own older presets, which were not made for this song. The echo timing is measured from a Miraculum patch demo. No source lists the exact settings, so the knob positions are ours.",
+  "tempo": 113.3,
+  "pickups": "single",
+  "patchName": "Miraculum",
+  "chain": [
+    {
+      "id": "comp",
+      "role": "Compressor",
+      "gear": "Teletronix LA-2A style compressor",
+      "evidence": "estimate",
+      "reason": "Evens out the quiet opening and the swelled notes so they ring longer. Our choice, not from a source.",
+      "sources": [],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_CompressorLAStudioComp",
+        "params": {
+          "PeakReduction": 0.45,
+          "Gain": 0.5,
+          "Mix": 1.0
+        }
+      }
+    },
+    {
+      "id": "boost",
+      "label": "Solo Boost",
+      "role": "Solo boost",
+      "gear": "Push/push mid boost in his signature Strat",
+      "evidence": "documented",
+      "reason": "Lifts the mids for the ending. His signature Strat has a mid boost built in. The frequency is our choice.",
+      "sources": [
+        "fender"
+      ],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_EQParametric",
+        "params": {
+          "MidFreq": 900,
+          "MidQ": 0.7,
+          "MidGain": 3.5,
+          "Level": 1.5
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "role": "Volume pedal",
+      "gear": "Volume pedal",
+      "evidence": "estimate",
+      "reason": "The middle section has notes that fade in from silence. Rock expression pedal 2 from heel to toe to play them, and leave it toe down for everything else.",
+      "sources": [],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_VolPanVol",
+        "params": {
+          "Pedal": 1
+        },
+        "pedal": {
+          "param": "Pedal",
+          "controller": 2,
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "drive",
+      "role": "Overdrive",
+      "gear": "Ibanez TS808 Tube Screamer",
+      "evidence": "estimate",
+      "reason": "A player guide pairs a Tube Screamer with a Plexi for his leads. Low gain and a high level, so it pushes the amp and tightens the bass.",
+      "sources": [
+        "guide"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_DistScream808",
+        "params": {
+          "Gain": 0.28,
+          "Tone": 0.52,
+          "Level": 0.72
+        }
+      }
+    },
+    {
+      "id": "lead",
+      "label": "Lead Drive",
+      "role": "Overdrive",
+      "gear": "Klon Centaur style overdrive",
+      "evidence": "estimate",
+      "reason": "His older presets are described with two drive blocks. Nobody names the second one, so this pedal is our choice. Low gain, for more sustain on the lead melody.",
+      "sources": [
+        "fractal"
+      ],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_DistMinotaur",
+        "params": {
+          "Gain": 0.22,
+          "Tone": 0.55,
+          "Level": 0.62
+        }
+      }
+    },
+    {
+      "id": "amp",
+      "role": "Amp",
+      "gear": "Marshall Super Lead Plexi, bright channel",
+      "evidence": "estimate",
+      "reason": "Player guides name a 1968 Marshall Plexi for him. A player who was given his older presets describes the Plexi with treble and presence turned right up, the master high and plenty of drive. We stop a little short of full on treble and presence so it stays smooth on stage.",
+      "sources": [
+        "guide",
+        "cobra",
+        "fractal"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_AmpBritPlexiBrt",
+        "params": {
+          "Drive": 0.68,
+          "Bass": 0.28,
+          "Mid": 0.72,
+          "Treble": 0.88,
+          "Presence": 0.85,
+          "ChVol": 0.6,
+          "Master": 0.95
+        }
+      }
+    },
+    {
+      "id": "cab",
+      "role": "Cab",
+      "gear": "Marshall 4x12 with Celestion Greenbacks",
+      "evidence": "estimate",
+      "reason": "The usual speakers for a Plexi. The top is cut at 7 kHz, which lets the bright amp through and still keeps the fizz out.",
+      "sources": [],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_CabMicIr_4x12Greenback25",
+        "params": {
+          "Mic": 0,
+          "Position": 0.32,
+          "Distance": 2,
+          "Angle": 0,
+          "LowCut": 100,
+          "HighCut": 7000
+        }
+      }
+    },
+    {
+      "id": "flanger",
+      "role": "Flanger",
+      "gear": "BOSS BF-3 Flanger",
+      "evidence": "documented",
+      "reason": "On the board he planned with BOSS pedals. We found no clear sign of it in this recording, so it starts switched off.",
+      "sources": [
+        "roland"
+      ],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_FlangerCourtesanFlange",
+        "params": {
+          "Rate": 0.25,
+          "Range": 0.55,
+          "Color": 0.4,
+          "Mix": 0.35
+        }
+      }
+    },
+    {
+      "id": "chorus",
+      "role": "Chorus",
+      "gear": "BOSS CE-1 Chorus Ensemble",
+      "evidence": "estimate",
+      "reason": "The recording is nearly mono, with no clear chorus, so this starts switched off. It is there if you want a wider sound.",
+      "sources": [],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_Chorus70sChorus",
+        "params": {
+          "ChorusIntensity": 0.35,
+          "Mix": 0.35
+        }
+      }
+    },
+    {
+      "id": "quarter",
+      "label": "Quarter Delay",
+      "role": "Quarter-note delay",
+      "gear": "BOSS DD-3 style digital delay",
+      "evidence": "estimate",
+      "reason": "The demo we measured has one clear echo, on every beat, 0.53 seconds apart. The DD-3 is his own pedal. The level is kept light, as his older presets are described.",
+      "sources": [
+        "boss",
+        "fractal"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_DelaySimpleDelay",
+        "params": {
+          "TempoSync1": true,
+          "SyncSelect1": 6,
+          "Feedback": 0.24,
+          "Mix": 0.18
+        },
+        "trails": true
+      }
+    },
+    {
+      "id": "dotted",
+      "label": "Dotted Delay",
+      "role": "Dotted-eighth delay",
+      "gear": "BOSS DD-3 style digital delay",
+      "evidence": "estimate",
+      "reason": "His usual dotted-eighth timing in other songs. We did not find it in this recording, so it starts switched off.",
+      "sources": [
+        "boss"
+      ],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_DelayVintageDigitalV2",
+        "params": {
+          "TempoSync1": true,
+          "SyncSelect1": 8,
+          "Feedback": 0.35,
+          "Mix": 0.24
+        },
+        "trails": true
+      }
+    },
+    {
+      "id": "reverb",
+      "role": "Reverb",
+      "gear": "Studio plate reverb",
+      "evidence": "estimate",
+      "reason": "His older presets are described with a lot of reverb. Notes in the demo take close to four seconds to fade, so this is long, with the low end kept out. The reverb type is our choice.",
+      "sources": [
+        "fractal"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "VIC_DynPlate",
+        "params": {
+          "Decay": 3.8,
+          "PreDelay": 0.03,
+          "Mix": 0.32,
+          "LowCut": 250,
+          "HighCut": 6500
+        },
+        "trails": true
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "name": "VERSE",
+      "note": "The quieter opening, up to about 0:42",
+      "blocks": {
+        "comp": true,
+        "drive": false,
+        "boost": false,
+        "quarter": true,
+        "chorus": false,
+        "dotted": false,
+        "lead": false
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.5,
+          "Bass": 0.3,
+          "ChVol": 0.62
+        },
+        "quarter": {
+          "Mix": 0.2
+        },
+        "reverb": {
+          "Mix": 0.3
+        }
+      }
+    },
+    {
+      "name": "MAIN",
+      "note": "The louder theme, about 0:42 to 2:12",
+      "blocks": {
+        "comp": false,
+        "drive": true,
+        "boost": false,
+        "quarter": true,
+        "chorus": false,
+        "dotted": false,
+        "lead": false
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.68,
+          "Bass": 0.28,
+          "ChVol": 0.6
+        },
+        "quarter": {
+          "Mix": 0.17
+        },
+        "reverb": {
+          "Mix": 0.28
+        }
+      }
+    },
+    {
+      "name": "SWELL",
+      "note": "The quiet middle. Fade notes in with expression pedal 2",
+      "blocks": {
+        "comp": true,
+        "drive": false,
+        "boost": false,
+        "quarter": false,
+        "chorus": false,
+        "dotted": false,
+        "lead": false
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.58,
+          "Bass": 0.26,
+          "ChVol": 0.63
+        },
+        "quarter": {
+          "Mix": 0.12
+        },
+        "reverb": {
+          "Mix": 0.45
+        }
+      }
+    },
+    {
+      "name": "ENDING",
+      "note": "The big last melody, with the second drive and more mids",
+      "blocks": {
+        "comp": false,
+        "drive": true,
+        "boost": true,
+        "quarter": true,
+        "chorus": false,
+        "dotted": false,
+        "lead": true
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.72,
+          "Bass": 0.24,
+          "ChVol": 0.58
+        },
+        "quarter": {
+          "Mix": 0.17
+        },
+        "reverb": {
+          "Mix": 0.34
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "boss",
+      "title": "BOSS Users Group interview",
+      "url": "https://www.boss.info/us/community/boss_users_group/791/",
+      "says": "Picks the BD-2 for distortion and the DD-3 as the other pedal he’d keep"
+    },
+    {
+      "id": "roland",
+      "title": "Roland Users Group interview",
+      "url": "https://www.roland.com/us/community/roland_users_group/41/",
+      "says": "Planned a board with a BD-2, BF-3, DD-3 and RV-5"
+    },
+    {
+      "id": "fender",
+      "title": "Fender: Lincoln Brewster Stratocaster",
+      "url": "https://fender.com/products/lincoln-brewster-stratocaster",
+      "says": "DiMarzio Area pickups and a preamp with mid boost"
+    },
+    {
+      "id": "album",
+      "title": "Wikipedia: Joy to the World (Lincoln Brewster album)",
+      "url": "https://en.wikipedia.org/wiki/Joy_to_the_World_(Lincoln_Brewster_album)",
+      "says": "The 2012 Christmas album this track is on"
+    },
+    {
+      "id": "guide",
+      "title": "Fader & Knob: Lincoln Brewster tone on Helix",
+      "url": "https://faderandknob.com/blog/lincoln-brewster-tone-helix",
+      "says": "1968 Marshall Plexi, Tube Screamer for leads, low bass. We could only read the search summary"
+    },
+    {
+      "id": "cobra",
+      "title": "Joey Cobra: Miraculum HX Stomp patch",
+      "url": "https://www.joeycobra.com/product-page/miraculum-hx-stomp-patch",
+      "says": "A paid Miraculum patch, described in search results as Plexi based. We did not buy it or copy its settings"
+    },
+    {
+      "id": "fractal",
+      "title": "Fractal Audio forum: Lincoln Brewster's Axe-Fx tones from Real Life",
+      "url": "https://forum.fractalaudio.com/threads/i-have-lincoln-brewsters-axe-fx-tones-from-real-life.105456/",
+      "says": "A player describes presets said to be Lincoln Brewster's own: a bright Plexi, two drives, light delay and a lot of reverb. They are from the Real Life period, not made for Miraculum"
+    }
+  ],
+  "cabs": [
+    {
+      "title": "Celestion Greenback, Marshall 1960TV 4x12, SM57",
+      "author": "OutmodedElectronics",
+      "url": "https://www.tone3000.com/tones/celestion-greenback-marshall-1960tv-4x12-sm57-45022",
+      "why": "The same kind of speakers as this patch, from a real Marshall cab. Start with the 1.75in file.",
+      "terms": "TONE3000 account needed"
+    },
+    {
+      "title": "UK Greenback, Marshall 1960TV 4x12, M201",
+      "author": "OutmodedElectronics",
+      "url": "https://www.tone3000.com/tones/uk-greenback-marshall-1960tv-4x12-m201-75087",
+      "why": "The same cab with a different microphone, a little softer on top.",
+      "terms": "TONE3000 account needed"
+    }
+  ]
+}

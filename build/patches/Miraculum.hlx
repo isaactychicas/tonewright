@@ -1,0 +1,1006 @@
+{
+ "schema": "L6Preset",
+ "version": 6,
+ "meta": {
+  "original": 0,
+  "pbn": 0,
+  "premium": 0
+ },
+ "data": {
+  "device": 2162689,
+  "device_version": 55574528,
+  "meta": {
+   "application": "HX Edit",
+   "appversion": 58851328,
+   "build_sha": "7d01f5e",
+   "modifieddate": 1797937676,
+   "name": "Miraculum"
+  },
+  "tone": {
+   "controller": {
+    "dsp0": {
+     "block2": {
+      "Pedal": {
+       "@min": 0,
+       "@max": 1,
+       "@controller": 2,
+       "@snapshot_disable": false
+      }
+     },
+     "block5": {
+      "Drive": {
+       "@min": 0,
+       "@max": 1,
+       "@controller": 19,
+       "@snapshot_disable": false
+      },
+      "Bass": {
+       "@min": 0,
+       "@max": 1,
+       "@controller": 19,
+       "@snapshot_disable": false
+      },
+      "ChVol": {
+       "@min": 0,
+       "@max": 1,
+       "@controller": 19,
+       "@snapshot_disable": false
+      }
+     }
+    },
+    "dsp1": {
+     "block1": {
+      "Mix": {
+       "@min": 0,
+       "@max": 1,
+       "@controller": 19,
+       "@snapshot_disable": false
+      }
+     },
+     "block3": {
+      "Mix": {
+       "@min": 0,
+       "@max": 1,
+       "@controller": 19,
+       "@snapshot_disable": false
+      }
+     }
+    }
+   },
+   "footswitch": {
+    "dsp0": {
+     "block0": {
+      "@fs_enabled": true,
+      "@fs_index": 2,
+      "@fs_label": "LA Studio Comp",
+      "@fs_ledcolor": 8716032,
+      "@fs_momentary": false,
+      "@fs_primary": true
+     },
+     "block1": {
+      "@fs_enabled": false,
+      "@fs_index": 3,
+      "@fs_label": "Parametric",
+      "@fs_ledcolor": 527360,
+      "@fs_momentary": false,
+      "@fs_primary": true,
+      "@fs_customlabel": "Solo Boost"
+     },
+     "block3": {
+      "@fs_enabled": false,
+      "@fs_index": 4,
+      "@fs_label": "Scream 808",
+      "@fs_ledcolor": 525824,
+      "@fs_momentary": false,
+      "@fs_primary": true
+     },
+     "block4": {
+      "@fs_enabled": false,
+      "@fs_index": 5,
+      "@fs_label": "Minotaur",
+      "@fs_ledcolor": 525824,
+      "@fs_momentary": false,
+      "@fs_primary": true,
+      "@fs_customlabel": "Lead Drive"
+     },
+     "block7": {
+      "@fs_enabled": false,
+      "@fs_index": 8,
+      "@fs_label": "Courtesan Flange",
+      "@fs_ledcolor": 1037,
+      "@fs_momentary": false,
+      "@fs_primary": true
+     }
+    },
+    "dsp1": {
+     "block0": {
+      "@fs_enabled": false,
+      "@fs_index": 9,
+      "@fs_label": "70s Chorus",
+      "@fs_ledcolor": 1037,
+      "@fs_momentary": false,
+      "@fs_primary": true
+     },
+     "block1": {
+      "@fs_enabled": true,
+      "@fs_index": 10,
+      "@fs_label": "Simple Delay",
+      "@fs_ledcolor": 458496,
+      "@fs_momentary": false,
+      "@fs_primary": true,
+      "@fs_customlabel": "Quarter Delay"
+     },
+     "block2": {
+      "@fs_enabled": false,
+      "@fs_index": 11,
+      "@fs_label": "Vintage Digital",
+      "@fs_ledcolor": 67840,
+      "@fs_momentary": false,
+      "@fs_primary": true,
+      "@fs_customlabel": "Dotted Delay"
+     },
+     "block3": {
+      "@fs_enabled": true,
+      "@fs_index": 1,
+      "@fs_label": "Dynamic Plate",
+      "@fs_ledcolor": 16723200,
+      "@fs_momentary": false,
+      "@fs_primary": true
+     }
+    }
+   },
+   "dsp0": {
+    "inputA": {
+     "@input": 1,
+     "@model": "HD2_AppDSPFlow1Input",
+     "decay": 0.5,
+     "noiseGate": false,
+     "threshold": -48
+    },
+    "inputB": {
+     "@input": 0,
+     "@model": "HD2_AppDSPFlow2Input",
+     "decay": 0.5,
+     "noiseGate": false,
+     "threshold": -48
+    },
+    "split": {
+     "@model": "HD2_AppDSPFlowSplitY",
+     "@enabled": true,
+     "@no_snapshot_bypass": false,
+     "@position": 0,
+     "BalanceA": 0.5,
+     "BalanceB": 0.5,
+     "bypass": false
+    },
+    "join": {
+     "@model": "HD2_AppDSPFlowJoin",
+     "@enabled": true,
+     "@no_snapshot_bypass": false,
+     "@position": 8,
+     "A Level": 0,
+     "A Pan": 0.5,
+     "B Level": 0,
+     "B Pan": 0.5,
+     "B Polarity": false,
+     "Level": 0
+    },
+    "outputA": {
+     "@model": "HD2_AppDSPFlowOutput",
+     "@output": 2,
+     "gain": 0,
+     "pan": 0.5
+    },
+    "outputB": {
+     "@model": "HD2_AppDSPFlowOutput",
+     "@output": 0,
+     "gain": 0,
+     "pan": 0.5
+    },
+    "block0": {
+     "@model": "HD2_CompressorLAStudioComp",
+     "@position": 0,
+     "@no_snapshot_bypass": false,
+     "@enabled": true,
+     "@path": 0,
+     "@type": 0,
+     "PeakReduction": 0.45,
+     "Gain": 0.5,
+     "Type": false,
+     "Emphasis": 0.09,
+     "Mix": 1,
+     "Level": 0,
+     "@stereo": false
+    },
+    "block1": {
+     "@model": "HD2_EQParametric",
+     "@position": 1,
+     "@no_snapshot_bypass": false,
+     "@enabled": false,
+     "@path": 0,
+     "@type": 0,
+     "LowFreq": 110,
+     "LowQ": 0.7,
+     "LowGain": 0,
+     "MidFreq": 900,
+     "MidQ": 0.7,
+     "MidGain": 3.5,
+     "HighFreq": 8000,
+     "HighQ": 0.7,
+     "HighGain": 0,
+     "LowCut": 19.9,
+     "HighCut": 20100,
+     "Level": 1.5,
+     "@stereo": false
+    },
+    "block2": {
+     "@model": "HD2_VolPanVol",
+     "@position": 2,
+     "@no_snapshot_bypass": false,
+     "@enabled": true,
+     "@path": 0,
+     "@type": 0,
+     "Pedal": 1,
+     "VolumeTaper": false,
+     "@stereo": false
+    },
+    "block3": {
+     "@model": "HD2_DistScream808",
+     "@position": 3,
+     "@no_snapshot_bypass": false,
+     "@enabled": false,
+     "@path": 0,
+     "@type": 0,
+     "Gain": 0.28,
+     "Tone": 0.52,
+     "Level": 0.72,
+     "@stereo": false
+    },
+    "block4": {
+     "@model": "HD2_DistMinotaur",
+     "@position": 4,
+     "@no_snapshot_bypass": false,
+     "@enabled": false,
+     "@path": 0,
+     "@type": 0,
+     "Gain": 0.22,
+     "Tone": 0.55,
+     "Level": 0.62,
+     "@stereo": false
+    },
+    "block5": {
+     "@model": "HD2_AmpBritPlexiBrt",
+     "@position": 5,
+     "@no_snapshot_bypass": false,
+     "@enabled": true,
+     "@path": 0,
+     "@type": 1,
+     "Drive": 0.5,
+     "Bass": 0.3,
+     "Mid": 0.72,
+     "Treble": 0.88,
+     "Presence": 0.85,
+     "ChVol": 0.62,
+     "Master": 0.95,
+     "Sag": 0.5,
+     "Hum": 0.5,
+     "Ripple": 0.5,
+     "Bias": 0.7,
+     "BiasX": 0.5,
+     "@bypassvolume": 1
+    },
+    "block6": {
+     "@model": "HD2_CabMicIr_4x12Greenback25",
+     "@position": 6,
+     "@no_snapshot_bypass": false,
+     "@enabled": true,
+     "@path": 0,
+     "@type": 2,
+     "Mic": 0,
+     "Position": 0.32,
+     "Distance": 2,
+     "Angle": 0,
+     "LowCut": 100,
+     "HighCut": 7000,
+     "Level": 0
+    },
+    "block7": {
+     "@model": "HD2_FlangerCourtesanFlange",
+     "@position": 7,
+     "@no_snapshot_bypass": false,
+     "@enabled": false,
+     "@path": 0,
+     "@type": 0,
+     "Rate": 0.25,
+     "Range": 0.55,
+     "Color": 0.4,
+     "FilterMatrix": false,
+     "Spread": 0.125,
+     "Mix": 0.35,
+     "Level": 0,
+     "Headroom": 0,
+     "SyncSelect1": 6,
+     "TempoSync1": false,
+     "@stereo": false
+    }
+   },
+   "dsp1": {
+    "inputA": {
+     "@input": 0,
+     "@model": "HD2_AppDSPFlow1Input",
+     "decay": 0.5,
+     "noiseGate": false,
+     "threshold": -48
+    },
+    "inputB": {
+     "@input": 0,
+     "@model": "HD2_AppDSPFlow2Input",
+     "decay": 0.5,
+     "noiseGate": false,
+     "threshold": -48
+    },
+    "split": {
+     "@model": "HD2_AppDSPFlowSplitY",
+     "@enabled": true,
+     "@no_snapshot_bypass": false,
+     "@position": 0,
+     "BalanceA": 0.5,
+     "BalanceB": 0.5,
+     "bypass": false
+    },
+    "join": {
+     "@model": "HD2_AppDSPFlowJoin",
+     "@enabled": true,
+     "@no_snapshot_bypass": false,
+     "@position": 8,
+     "A Level": 0,
+     "A Pan": 0.5,
+     "B Level": 0,
+     "B Pan": 0.5,
+     "B Polarity": false,
+     "Level": 0
+    },
+    "outputA": {
+     "@model": "HD2_AppDSPFlowOutput",
+     "@output": 1,
+     "gain": 0,
+     "pan": 0.5
+    },
+    "outputB": {
+     "@model": "HD2_AppDSPFlowOutput",
+     "@output": 0,
+     "gain": 0,
+     "pan": 0.5
+    },
+    "block0": {
+     "@model": "HD2_Chorus70sChorus",
+     "@position": 0,
+     "@no_snapshot_bypass": false,
+     "@enabled": false,
+     "@path": 0,
+     "@type": 0,
+     "ChorusIntensity": 0.35,
+     "Mode": false,
+     "VibratoRate": 0.7,
+     "VibratoDepth": 0.5,
+     "Spread": 0,
+     "Stereo": false,
+     "Mix": 0.35,
+     "Level": 1,
+     "Headroom": 0,
+     "SyncSelect1": 6,
+     "TempoSync1": false,
+     "SyncSelect2": 6,
+     "TempoSync2": false,
+     "@stereo": false
+    },
+    "block1": {
+     "@model": "HD2_DelaySimpleDelay",
+     "@position": 1,
+     "@no_snapshot_bypass": false,
+     "@enabled": true,
+     "@path": 0,
+     "@type": 7,
+     "Time": 0.6,
+     "Feedback": 0.24,
+     "Mix": 0.2,
+     "Level": 0,
+     "Scale": 0.75,
+     "SyncSelect1": 6,
+     "TempoSync1": true,
+     "@trails": true,
+     "@stereo": false
+    },
+    "block2": {
+     "@model": "HD2_DelayVintageDigitalV2",
+     "@position": 2,
+     "@no_snapshot_bypass": false,
+     "@enabled": false,
+     "@path": 0,
+     "@type": 7,
+     "Time": 0.5,
+     "Feedback": 0.35,
+     "BitDepth": 4,
+     "SampleRate": 3,
+     "Mix": 0.24,
+     "Level": 0,
+     "Rate": 0.2,
+     "Depth": 0.2,
+     "Scale": 0.75,
+     "Headroom": 0,
+     "SyncSelect1": 8,
+     "TempoSync1": true,
+     "@trails": true,
+     "@stereo": false
+    },
+    "block3": {
+     "@model": "VIC_DynPlate",
+     "@position": 3,
+     "@no_snapshot_bypass": false,
+     "@enabled": true,
+     "@path": 0,
+     "@type": 7,
+     "Decay": 3.8,
+     "PreDelay": 0.03,
+     "Damping": 3720,
+     "MatrFreq": 0.33,
+     "VarDelayAmpl": 0.6,
+     "Mix": 0.3,
+     "BassFreq": 100,
+     "BassBoost": 0,
+     "LowCut": 250,
+     "HighCut": 6500,
+     "Level": 0,
+     "@trails": true,
+     "@stereo": false
+    }
+   },
+   "snapshot0": {
+    "@custom_name": true,
+    "@ledcolor": 0,
+    "@name": "VERSE",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": true,
+      "block1": false,
+      "block2": true,
+      "block3": false,
+      "block4": false,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.5
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.62
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.2
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       }
+      }
+     }
+    }
+   },
+   "snapshot1": {
+    "@custom_name": true,
+    "@ledcolor": 0,
+    "@name": "MAIN",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": false,
+      "block1": false,
+      "block2": true,
+      "block3": true,
+      "block4": false,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.68
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.28
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.6
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.17
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.28
+       }
+      }
+     }
+    }
+   },
+   "snapshot2": {
+    "@custom_name": true,
+    "@ledcolor": 0,
+    "@name": "SWELL",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": true,
+      "block1": false,
+      "block2": true,
+      "block3": false,
+      "block4": false,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": false,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.58
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.26
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.63
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.12
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.45
+       }
+      }
+     }
+    }
+   },
+   "snapshot3": {
+    "@custom_name": true,
+    "@ledcolor": 0,
+    "@name": "ENDING",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": true,
+      "block3": true,
+      "block4": true,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.72
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.24
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.58
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.17
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.34
+       }
+      }
+     }
+    }
+   },
+   "snapshot4": {
+    "@custom_name": false,
+    "@ledcolor": 0,
+    "@name": "SNAPSHOT 5",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": true,
+      "block1": false,
+      "block2": true,
+      "block3": false,
+      "block4": false,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.5
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.62
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.2
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       }
+      }
+     }
+    }
+   },
+   "snapshot5": {
+    "@custom_name": false,
+    "@ledcolor": 0,
+    "@name": "SNAPSHOT 6",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": true,
+      "block1": false,
+      "block2": true,
+      "block3": false,
+      "block4": false,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.5
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.62
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.2
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       }
+      }
+     }
+    }
+   },
+   "snapshot6": {
+    "@custom_name": false,
+    "@ledcolor": 0,
+    "@name": "SNAPSHOT 7",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": true,
+      "block1": false,
+      "block2": true,
+      "block3": false,
+      "block4": false,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.5
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.62
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.2
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       }
+      }
+     }
+    }
+   },
+   "snapshot7": {
+    "@custom_name": false,
+    "@ledcolor": 0,
+    "@name": "SNAPSHOT 8",
+    "@pedalstate": 2,
+    "@tempo": 113.3,
+    "@valid": true,
+    "blocks": {
+     "dsp0": {
+      "split": true,
+      "block0": true,
+      "block1": false,
+      "block2": true,
+      "block3": false,
+      "block4": false,
+      "block5": true,
+      "block6": true,
+      "block7": false
+     },
+     "dsp1": {
+      "split": true,
+      "block0": false,
+      "block1": true,
+      "block2": false,
+      "block3": true
+     }
+    },
+    "controllers": {
+     "dsp0": {
+      "block2": {
+       "Pedal": {
+        "@fs_enabled": false,
+        "@value": 1
+       }
+      },
+      "block5": {
+       "Drive": {
+        "@fs_enabled": false,
+        "@value": 0.5
+       },
+       "Bass": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       },
+       "ChVol": {
+        "@fs_enabled": false,
+        "@value": 0.62
+       }
+      }
+     },
+     "dsp1": {
+      "block1": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.2
+       }
+      },
+      "block3": {
+       "Mix": {
+        "@fs_enabled": false,
+        "@value": 0.3
+       }
+      }
+     }
+    }
+   },
+   "global": {
+    "@model": "@global_params",
+    "@topology0": "A",
+    "@topology1": "A",
+    "@tempo": 113.3,
+    "@current_snapshot": 0,
+    "@pedalstate": 2,
+    "@guitarinputZ": 0,
+    "@guitarpad": 0,
+    "@cursor_dsp": 0,
+    "@cursor_path": 0,
+    "@cursor_position": 0,
+    "@cursor_group": "block0",
+    "@DtSelect": 2,
+    "@PowercabVoicing": 0,
+    "@PowercabMode": 0,
+    "@PowercabSelect": 2
+   }
+  }
+ }
+}

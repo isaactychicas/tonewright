@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tonewright</title>
+<style>
+:root{
+  --cloth:#48152a; --wine:#97204a; --blush:#f8e6ec; --ink:#1e1a25; --graphite:#625d6b;
+  --line:#b9b6c2; --hair:#d9d7df; --paper:#fff; --stone:#ebebf0;
+  --title:Marion,"Century Schoolbook",Georgia,serif;
+  --ui:Seravek,"Avenir Next","Helvetica Neue",sans-serif;
+  --row:47px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.4 var(--ui);color:var(--ink);background:var(--paper);overflow:hidden;font-variant-numeric:lining-nums tabular-nums}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+:focus-visible{outline:3px solid #2a52c9;outline-offset:2px;border-radius:2px}
+h1,h2,h3{font-weight:normal}
+.app{display:grid;grid-template-rows:46px 1fr;height:100vh;min-width:1180px;min-height:760px}
+.screen{display:none;min-height:0}
+.screen.on{display:grid}
+
+/* cloth bar */
+.bar{background:var(--cloth);color:#fff;display:flex;align-items:center;padding:0 22px 0 18px}
+.lights{display:flex;gap:8px;margin-right:24px}
+.lights i{width:12px;height:12px;border-radius:50%;background:#8b5c6c}
+.mark{font:700 18px var(--title);margin-right:34px}
+.bar nav{display:flex;height:100%;gap:4px}
+.bar nav button{padding:0 14px;height:100%;color:#ecd3dc;position:relative}
+.bar nav button:hover{color:#fff}
+.bar nav button[aria-current=page]{color:#fff;font-weight:600}
+.bar nav button[aria-current=page]::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:4px;background:#fff}
+.bar button:focus-visible{outline-color:#fff;outline-offset:-4px}
+.gearpick{margin-left:auto;display:flex;gap:22px}
+.gearpick button{color:#ecd3dc}
+.gearpick button:hover{color:#fff}
+.chev{display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:8px}
+
+.btn{background:var(--wine);color:#fff;font-weight:600;font-size:16px;padding:11px 22px;border-radius:3px}
+.btn:hover{background:#7c173b}
+.btn.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.quiet:hover{background:var(--stone)}
+.link{text-decoration:underline;text-decoration-color:var(--wine);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.link:hover{color:var(--wine)}
+.soft{color:var(--graphite)}
+
+/* song heading */
+.songhead{display:flex;align-items:center;padding:0 28px;height:86px}
+.songhead h1{font:700 33px/1.1 var(--title);letter-spacing:-.3px}
+.songhead .by{font:italic 19px/1.2 var(--title);margin-left:16px;padding-top:9px;color:var(--graphite)}
+.songhead .tempo{margin-left:26px;padding-top:8px;display:flex;align-items:center;gap:7px;font:700 17px var(--title)}
+.songhead .acts{margin-left:auto;display:flex;align-items:center;gap:18px}
+
+/* score */
+.work{display:grid;grid-template-columns:minmax(0,1fr) 378px;min-height:0}
+.left{display:flex;flex-direction:column;min-width:0}
+.score{padding:0 26px 0 28px}
+.sys,.heads{display:grid;grid-template-columns:302px repeat(4,1fr)}
+.heads{height:50px}
+.heads button{border-radius:3px 3px 0 0;padding:5px 12px 0;line-height:1.2}
+.heads button b{display:block;font-size:16px;font-weight:700;letter-spacing:.3px}
+.heads button span{font-size:13px;color:var(--graphite)}
+.heads button:hover{background:var(--stone)}
+.heads button[aria-pressed=true]{background:var(--wine);color:#fff}
+.heads button[aria-pressed=true] span{color:#fff}
+.fam{position:relative;border-left:1.5px solid var(--ink)}
+.fam::before{content:"";position:absolute;left:-9px;top:0;bottom:0;width:4px;background:var(--ink)}
+.hook{position:absolute;left:-9px;width:12px;height:6px;fill:none;stroke:var(--ink);stroke-width:2.4}
+.hook.t{top:-5px}.hook.b{bottom:-5px;transform:scaleY(-1)}
+.gap{display:grid;grid-template-columns:302px repeat(4,1fr);height:17px}
+.gap i.on{background:var(--blush)}
+.who{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;height:var(--row);padding:0 10px 0 10px;line-height:1.16;width:100%}
+.who svg{width:36px;height:32px}
+.who b{font-weight:600;font-size:15px;display:block;white-space:nowrap}
+.who small{font-size:13px;color:var(--graphite);white-space:nowrap}
+.who .k{font:italic 14px var(--title);color:var(--graphite)}
+.who:hover{background:var(--stone)}
+.who[aria-pressed=true]{background:var(--ink);color:#fff}
+.who[aria-pressed=true] small,.who[aria-pressed=true] .k{color:#e3e0e8}
+.cell{--bg:var(--paper);position:relative;height:var(--row);border-right:1.5px solid var(--ink);
+  background:linear-gradient(var(--line) 1px,transparent 1px) 0 7px/100% 8px no-repeat,var(--bg);}
+.cell::before{content:"";position:absolute;inset:7px 0 7px;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 8px)}
+.cell.act{--bg:var(--blush)}
+.cell.act::before{background:repeating-linear-gradient(#d3a3b3 0 1px,transparent 1px 8px)}
+.cell .n{position:absolute;left:0;right:0;height:6px;margin-top:-3px;background:var(--ink)}
+.cell .join{position:absolute;left:-3px;width:4px;background:var(--ink)}
+.cell.act .n,.cell.act .join{background:var(--wine)}
+.cell.pen .n{background:repeating-linear-gradient(115deg,var(--ink) 0 1.6px,#fff 1.6px 4px);box-shadow:inset 0 0 0 1px var(--ink)}
+.cell.act.pen .n{background:repeating-linear-gradient(115deg,var(--wine) 0 1.6px,#fff 1.6px 4px);box-shadow:inset 0 0 0 1px var(--wine)}
+.cell .v{position:absolute;left:14px;transform:translateY(-50%);padding:0 5px;background:var(--bg);font-size:15px;line-height:17px;color:var(--graphite)}
+.cell .v.new{font-weight:700;color:var(--ink)}
+.cell.act .v{color:#7c173b}
+.cell .rest{position:absolute;left:50%;top:16px;width:16px;height:6px;margin-left:-8px;background:var(--graphite)}
+.cell .offw{position:absolute;left:14px;top:23.5px;transform:translateY(-50%);padding:0 5px;background:var(--bg);font-size:13px;line-height:15px;color:var(--graphite)}
+.cell:hover{--bg:var(--stone)}
+.cell.act:hover{--bg:#f3d7e0}
+.cell.sel{box-shadow:0 0 0 2.5px var(--wine);z-index:2}
+.cell:focus-visible{z-index:3}
+.key{display:flex;gap:26px;padding:11px 0 0 12px;font-size:13.5px;color:var(--graphite)}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:30px;height:6px;background:var(--ink)}
+.key i.p{background:repeating-linear-gradient(115deg,var(--ink) 0 1.6px,#fff 1.6px 4px);box-shadow:inset 0 0 0 1px var(--ink)}
+.key i.r{width:15px;background:var(--graphite)}
+
+.foot{min-height:146px;margin-top:auto;border-top:1.5px solid var(--ink);display:grid;padding:0 26px 0 28px}
+.foot h2{font:700 18px var(--title)}
+.foot section{padding:13px 0 14px}
+.foot section+section{border-left:1px solid var(--hair);padding-left:26px}
+.setup{display:grid;grid-template-columns:66px 1fr;gap:5px 12px;align-items:center;margin-top:7px}
+.seg{display:flex}
+.seg button{padding:3px 12px;border:1.5px solid var(--ink);margin-left:-1.5px;font-size:14px}
+.seg button:first-child{margin-left:0}
+.seg button:hover{background:var(--stone)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bpm{width:62px;border:1.5px solid var(--ink);background:#fff;padding:2px 8px;font-size:14px}
+.cabs{list-style:none;padding:0;margin-top:8px;display:grid;gap:8px}
+.cabs p{font-size:14px;color:var(--graphite);line-height:1.25}
+
+/* side panel */
+.side{background:var(--stone);padding:22px 26px 18px 26px;display:flex;flex-direction:column;min-height:0;margin-top:-86px;border-left:1.5px solid var(--ink)}
+.side .top{display:flex;align-items:flex-start;gap:14px}
+.side .top svg{width:74px;height:62px;flex:none}
+.side h2{font:700 25px/1.1 var(--title)}
+.side h3{font:700 17px var(--title);margin-bottom:4px}
+.state{margin:16px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.state b{color:var(--wine)}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 2px;min-height:246px;align-content:start}
+.knob{text-align:center;line-height:1.15}
+.knob svg{width:80px;height:73px;display:block;margin:0 auto}
+.knob b{font-size:18px;font-weight:700;display:block;margin-top:-3px}
+.knob span{font-size:13.5px}
+.hand{transition:transform .28s cubic-bezier(.3,.9,.4,1);transform-origin:33px 32px}
+.knobs.off{color:var(--graphite)}
+.ghost{font-size:13.5px;color:var(--graphite);margin:8px 0 16px}
+.why{border-top:1px solid var(--line);padding-top:13px}
+.ev{display:flex;align-items:center;gap:9px;margin:12px 0 4px;font-weight:600}
+.ev i{width:30px;height:6px;background:var(--ink)}
+.ev.p i{background:repeating-linear-gradient(115deg,var(--ink) 0 1.6px,#fff 1.6px 4px);box-shadow:inset 0 0 0 1px var(--ink)}
+.srcs{display:flex;gap:16px;flex-wrap:wrap}
+.honest{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font:italic 16px/1.35 var(--title)}
+
+/* home */
+#s-home{grid-template-rows:auto auto 1fr;align-content:start}
+.ask{padding:50px 64px 32px}
+.ask h1{font:700 44px/1.1 var(--title);letter-spacing:-.6px}
+.ask p{font-size:17px;margin-top:8px;color:var(--graphite)}
+.stave{position:relative;height:201px;display:grid;grid-template-columns:1fr 392px;padding:0 64px;
+  background:repeating-linear-gradient(var(--ink) 0 1px,transparent 1px 50px) 0 0/calc(100% - 64px) 100% no-repeat}
+.m1,.m2{position:relative}.m2{border-left:1.5px solid var(--ink)}
+.m2{border-right:7px solid var(--ink)}
+.m2::after{content:"";position:absolute;right:5px;top:0;bottom:0;width:1.5px;background:var(--ink)}
+.entry{position:absolute;left:0;right:34px;top:51px;height:99px;background:#fff;display:flex;align-items:center;gap:18px;border-left:7px solid var(--wine)}
+.entry input{flex:1;min-width:0;border:0;background:none;font:30px var(--title);padding:10px 0 10px 18px;height:100%}
+.entry input::placeholder{color:var(--graphite);font-style:italic;opacity:1}
+.entry:focus-within{box-shadow:0 0 0 3px #2a52c9}
+.entry input:focus{outline:0}
+.entry .btn{margin-right:20px}
+.drop{position:absolute;left:26px;right:34px;top:51px;height:99px;background:#fff;display:flex;gap:16px;align-items:center;padding-left:14px;width:calc(100% - 60px)}
+.drop:hover{background:var(--blush)}
+.drop b{font:700 20px var(--title);display:block}
+.drop i{width:46px;height:25px;background:var(--ink);flex:none;align-self:flex-start}
+.book{padding:44px 64px 0}
+.book h2{font:700 25px var(--title);margin-bottom:14px}
+.saved{display:grid;grid-template-columns:330px 1fr 170px;width:100%;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);align-items:center;padding:20px 0}
+.saved:hover{background:var(--blush)}
+.saved strong{font:700 24px/1.2 var(--title);display:block}
+.saved .open{justify-self:end;text-align:right}
+.saved svg{width:100%;height:186px;display:block}
+.later{margin-top:16px;color:var(--graphite)}
+
+/* research */
+.found{grid-column:2/6;position:relative}
+.found .cell{border-right:0}
+.found .cell.v4{border-right:1.5px solid var(--ink)}
+.found .msg{position:absolute;left:14px;top:50%;transform:translateY(-50%);background:#fff;padding:1px 8px;font-size:14.5px}
+.blank b{color:var(--graphite);font-weight:400;font-style:italic;font-family:var(--title);font-size:16px}
+.who.still{cursor:default}.who.still:hover{background:none}
+.pencil{position:absolute;top:20.5px;height:6px;left:0;width:46%;background:var(--wine)}
+.pencil{animation:write 5s ease-out infinite alternate}
+@keyframes write{from{width:30%}to{width:72%}}
+.steps{list-style:none;padding:0;margin-top:16px}
+.steps li{position:relative;padding:0 0 15px 28px;line-height:1.3}
+.steps li p{font-size:14px;color:var(--graphite)}
+.steps svg{position:absolute;left:0;top:2px;width:17px;height:17px}
+.steps li.now{background:#fff;margin:0 -12px 15px;padding:12px 12px 12px 40px;box-shadow:inset 5px 0 0 var(--wine)}
+.steps li.now svg{left:14px;top:14px}
+.steps li.next{color:var(--graphite)}
+.read{list-style:none;padding:0;margin-top:5px;font-size:14px}
+.read li{padding:0}
+.read li.now{all:unset}
+.meas{display:grid;grid-template-columns:200px 1fr;gap:26px}
+.big{font:700 38px/1.1 var(--title);margin-top:8px}
+.big small{font:15px var(--ui)}
+.save-note{font-size:14px;color:var(--graphite)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="bar">
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="mark">Tonewright</div>
+  <nav aria-label="Screens">
+    <button data-go="home">Home</button><button data-go="research">Research</button><button data-go="rig">Rig</button>
+  </nav>
+  <div class="gearpick">
+    <button aria-label="Instrument: electric guitar">Electric guitar<i class="chev"></i></button>
+    <button aria-label="Pedalboard: Helix Floor">Helix Floor<i class="chev"></i></button>
+  </div>
+</header>
+
+<main class="screen" id="s-home">
+  <div class="ask"><h1>Which song are you playing?</h1><p>We find the guitarist's real rig and write it out as a Helix patch, part by part. Links from YouTube, Spotify and Apple Music all work.</p></div>
+  <form class="stave" id="ask">
+    <div class="m1"><div class="entry"><input aria-label="Song name or link" placeholder="Song name, or a link to it" autocomplete="off"><button class="btn">Find the rig</button></div></div>
+    <div class="m2"><button type="button" class="drop"><i></i><span><b>Drop an audio file here</b><span class="soft">or choose one from your Mac</span></span></button></div>
+  </form>
+  <section class="book"><h2>Saved rigs</h2>
+    <button class="saved" data-go="rig">
+      <span><strong>Live lead rig</strong>Lincoln Brewster<br><span class="soft">Electric guitar, Helix Floor</span></span>
+      <span id="mini"></span>
+      <span class="open"><span class="link">Open rig</span></span>
+    </button>
+  </section>
+</main>
+
+<main class="screen" id="s-research" style="grid-template-rows:86px 1fr">
+  <div class="songhead" style="margin-right:378px"><h1>Today Is the Day</h1><span class="by">Lincoln Brewster</span></div>
+  <div class="work">
+    <div class="left"><div class="score" id="draft"></div>
+      <div class="foot"><section><h2>Measured from the audio</h2><div class="meas">
+        <div><div class="big">120 <small>bpm</small></div><p class="soft">Sets the delay times</p></div>
+        <div><svg viewBox="0 0 520 74" width="100%" height="74" role="img" aria-label="Brighter than most mixes" style="margin-top:6px;font:14px var(--ui)">
+          <path d="M6 42H514" stroke="#1e1a25" stroke-width="1.5"/><rect x="170" y="36" width="150" height="12" fill="#b9b6c2"/>
+          <path d="M392 24V60" stroke="#97204a" stroke-width="7"/>
+          <text x="245" y="26" text-anchor="middle" fill="#625d6b">Most mixes</text><text x="392" y="16" text-anchor="middle" fill="#97204a" font-weight="700">This song</text>
+          <text x="6" y="66" fill="#625d6b">Darker</text><text x="514" y="66" text-anchor="end" fill="#625d6b">Brighter</text></svg></div>
+      </div></section></div>
+    </div>
+    <aside class="side" aria-label="Research steps">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2>Finding the rig</h2><button class="btn quiet" data-go="home">Stop</button></div>
+      <ul class="steps" id="steps"></ul>
+      <p class="honest">Stop any time. What we have found so far is kept.</p>
+    </aside>
+  </div>
+</main>
+
+<main class="screen" id="s-rig" style="grid-template-rows:86px 1fr">
+  <div class="songhead" style="margin-right:378px"><h1>Today Is the Day</h1><span class="by">Lincoln Brewster</span>
+    <div class="acts"><span class="save-note" id="note" role="status"></span><button class="btn" id="save">Save patch</button></div></div>
+  <div class="work">
+    <div class="left"><div class="score" id="score"></div>
+      <div class="foot" style="grid-template-columns:392px 1fr">
+        <section><h2>Your setup</h2><div class="setup">
+          <span>Pickups</span><div class="seg"><button aria-pressed="true">Single coil</button><button aria-pressed="false">Humbucker</button></div>
+          <span>Output</span><div class="seg"><button aria-pressed="true">PA or headphones</button><button aria-pressed="false">Guitar amp</button></div>
+          <label for="bpm">Tempo</label><div><input class="bpm" id="bpm" value="120" inputmode="numeric"> bpm</div></div></section>
+        <section><h2>Free cabs found online</h2><ul class="cabs">
+          <li><button class="link">Greenback 4x12, close mic</button><p>Nearest to the cab in this rig. Try it first.</p></li>
+          <li><button class="link">Vintage 4x12, room mic</button><p>Softer top end. Suits the clean part.</p></li></ul></section>
+      </div>
+    </div>
+    <aside class="side" id="side" aria-label="Selected block" aria-live="polite"></aside>
+  </div>
+</main>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const PARTS=[['CLEAN','Verses'],['RHYTHM','Choruses'],['LEAD','Melody lines'],['SOLO','Over the band']];
+const pc=v=>Math.round(v*10)+'%', f1=v=>v.toFixed(1), khz=v=>v.toFixed(1)+' kHz';
+// each setting: [name, [clean, rhythm, lead, solo], format]; the first one is drawn on the score
+const RIG=[
+ {id:'boost',fam:0,name:'Clean boost',model:'Kinky Boost',art:'p1',on:[0,0,1,1],set:[['Boost',[3,3,4.5,6.2]],['Level',[5,5,5.5,6]]],
+  why:'Adds a push into the amp for the lead parts. We chose it to suit the part, not from a source.'},
+ {id:'vol',fam:0,name:'Volume pedal',model:'Volume Pedal',art:'vol',on:[1,1,1,1],set:[['Position',[7.5,10,10,10],pc]],
+  why:'Sits early so you can swell into chords. Clean starts a little back from full.'},
+ {id:'od',fam:0,name:'Overdrive',model:'Stupor OD',art:'p3',doc:['BOSS','Equipboard'],on:[0,1,1,1],set:[['Drive',[2,2.8,4.2,5.4]],['Tone',[5,5.2,5.6,5.8]],['Level',[5,5.5,6,6.8]]],
+  why:'He is listed with a BOSS-style drive. Stupor OD is the Helix model of that kind of pedal.'},
+ {id:'amp',fam:1,name:'Marshall Plexi',model:'Brit Plexi Brt',art:'amp',doc:['Equipboard','BOSS','Roland','Fender'],on:[1,1,1,1],
+  set:[['Drive',[2.6,4.3,5.2,6.4]],['Bass',[4.6,4.4,4.1,3.9]],['Mid',[5.4,6.2,6.8,7.4]],['Treble',[6.2,6,5.9,5.6]],['Presence',[5,5.2,5.5,5.8]],['Master',[8,8,8,8]],['Ch Vol',[6.8,6.2,6.5,7.2]]],
+  why:"Brewster's POD patch is described as a Plexi with Greenback 25s."},
+ {id:'cab',fam:1,name:'4x12 Greenback 25',model:'57 Dynamic mic',art:'cab',doc:['Equipboard','Roland'],on:[1,1,1,1],set:[['High cut',[7.2,7.2,7.2,7.2],khz],['Distance',[2,2,2,2],v=>v+' in']],
+  why:'The same patch notes name Greenback 25s. A 57 close to the speaker is the usual starting mic.'},
+ {id:'fl',fam:2,name:'Flanger',model:'Courtesan Flange',art:'p4',doc:['BOSS'],on:[0,0,0,0],set:[['Mix',[3,3,3,3],pc],['Rate',[2,2,2,2]],['Depth',[4,4,4,4]]],
+  why:'BOSS lists a flanger for him, but nothing ties it to this song. It is loaded and switched off.'},
+ {id:'d4',fam:2,name:'Quarter-note delay',model:'Simple Delay',art:'p2',doc:['Roland'],on:[0,0,1,1],set:[['Mix',[1.5,1.5,2.2,3.2],pc],['Feedback',[2.5,2.5,3,3.6],pc]],
+  why:'Fills the gaps behind lead lines. At 120 bpm a quarter note is 500 ms.'},
+ {id:'d8',fam:2,name:'Dotted-eighth delay',model:'Vintage Digital',art:'p2',on:[1,0,0,1],set:[['Mix',[2.8,2,2,1.8],pc],['Feedback',[3.5,3,3,2.5],pc]],
+  why:'Gives the clean part its bounce. At 120 bpm a dotted eighth is 375 ms.'},
+ {id:'rev',fam:2,name:'Reverb',model:'Plateaux',art:'p1',on:[1,1,1,1],set:[['Mix',[4,2.2,2.6,3.2],pc],['Decay',[5.5,4,4.5,5]]],
+  why:'Sets the size of the room. We kept it lower when the band is loud.'}];
+let part=2, block='amp';
+
+function art(k){
+ const o='<svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">';
+ const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`, dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
+ const ped=n=>'<rect x="12" y="2" width="24" height="36" rx="2"/>'+Array.from({length:n},(_,i)=>dot(n==1?24:17.5+13*i/(n-1),9,n>2?2.2:3)).join('')+'<path d="M12 17H36"/>'+c(24,28,4.5);
+ return o+({p1:ped(1),p2:ped(2),p3:ped(3),p4:ped(4),
+  vol:'<rect x="13" y="2" width="22" height="36" rx="3"/><path d="M17 9H31M17 14H31M17 19H31M17 24H31M17 29H31"/>',
+  amp:'<rect x="2" y="7" width="44" height="26" rx="2"/><path d="M2 22H46M18 4H30"/>'+[8,14,20,26,32].map(x=>dot(x,27.5,2)).join('')+'<rect x="38" y="25" width="3" height="5" fill="currentColor"/>',
+  cab:'<rect x="5" y="1" width="38" height="38" rx="2"/>'+[[15,11],[33,11],[15,29],[33,29]].map(p=>c(...p,7)+dot(...p,2)).join('')})[k]+'</svg>';
+}
+const Y=v=>39.5-v*3.2; // knob 0..10 onto the stave
+const hook=c=>`<svg class="hook ${c}" viewBox="0 0 14 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C2 4 6 2 14 1.500"/></svg>`;
+function fams(rowHTML,gapOn){return [0,1,2].map(f=>`<div class="fam">${hook('t')+hook('b')}${RIG.filter(b=>b.fam==f).map(rowHTML).join('')}</div>`).join(`<div class="gap"><i></i>${PARTS.map((_,i)=>`<i class="${i==gapOn?'on':''}"></i>`).join('')}</div>`)}
+
+function buildScore(){
+ $('#score').innerHTML='<div class="heads" role="group" aria-label="Snapshots"><span></span>'+PARTS.map((p,i)=>`<button data-part="${i}"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('')+'</div>'+
+ fams(b=>{const [k,v,fmt=f1]=b.set[0];
+  return `<div class="sys"><button class="who" data-block="${b.id}">${art(b.art)}<span><b>${b.name}</b><small>${b.model}</small></span><span class="k">${k}</span></button>`+
+  PARTS.map((p,i)=>{const on=b.on[i],prev=i&&b.on[i-1],y=Y(v[i]),isNew=!prev||v[i]!=v[i-1];let h='';
+   if(on){h=`<span class="n" style="top:${y}px"></span>`;
+    if(prev&&v[i]!=v[i-1]){const a=Y(v[i-1]);h+=`<span class="join" style="top:${Math.min(a,y)-3}px;height:${Math.abs(a-y)+6}px"></span>`}
+    h+=`<span class="v ${isNew?'new':''}" style="top:${Math.min(y,37)}px">${fmt(v[i])}</span>`}
+   else h='<span class="offw">Off</span><span class="rest"></span>';
+   return `<button class="cell ${b.doc?'':'pen'}" data-part="${i}" data-block="${b.id}" aria-label="${b.name}, ${p[0]}: ${on?k+' '+fmt(v[i]):'off'}">${h}</button>`}).join('')+'</div>'},part)+
+ '<div class="key"><span><i></i>Gear is documented</span><span><i class="p"></i>Our estimate</span><span><i class="r"></i>Off in this part</span><span>Higher on the stave means more</span></div>';
+}
+function knob(n,v,fmt,all,i){
+ const ang=x=>-135+27*x, pt=(x,r)=>{const a=(ang(x)-90)*Math.PI/180;return [33+r*Math.cos(a),32+r*Math.sin(a)]};
+ const dots=[...new Set(all)].filter(x=>x!=v).map(x=>{const[a,b]=pt(x,28);return `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="2.3" fill="#625d6b"/>`}).join('');
+ return `<div class="knob"><svg viewBox="0 0 66 60" aria-hidden="true"><circle cx="33" cy="32" r="22" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${dots}<g class="hand" data-a="${ang(v)}" style="transform:rotate(${ang(all[last])}deg)"><path d="M33 32V11" stroke="var(--hand)" stroke-width="5"/></g></svg><b>${fmt(v)}</b><span>${n}</span></div>`;
+}
+let last=2;
+function paint(){
+ const b=RIG.find(x=>x.id==block), on=b.on[part];
+ $$('#score .heads button').forEach((e,i)=>e.setAttribute('aria-pressed',i==part));
+ $$('#score .who').forEach(e=>e.setAttribute('aria-pressed',e.dataset.block==block));
+ $$('#score .cell').forEach(e=>{e.classList.toggle('act',e.dataset.part==part);e.classList.toggle('sel',e.dataset.part==part&&e.dataset.block==block)});
+ $$('#score .gap').forEach(g=>$$('i',g).forEach((e,i)=>e.classList.toggle('on',i==part+1)));
+ const moves=b.set.some(s=>new Set(s[1]).size>1);
+ $('#side').innerHTML=`<div class="top">${art(b.art)}<div><h2>${b.name}</h2><p class="soft">${b.id=='cab'?'Helix cab, '+b.model:'Helix model: '+b.model}</p></div></div>
+ <div class="state"><span>Settings in <b>${PARTS[part][0]}</b></span><span>${on?'On':'Off'}</span></div>
+ <div class="knobs ${on?'':'off'}" style="--hand:${on?'#97204a':'#625d6b'}">${b.set.map(s=>knob(s[0],s[1][part],s[2]||f1,s[1])).join('')}</div>
+ <p class="ghost">${moves?'Small dots show where each knob sits in the other parts.':'These settings stay the same in every part.'}</p>
+ <div class="why"><h3>Why this one</h3><p>${b.why}</p>
+ ${b.doc?`<div class="ev"><i></i>Documented</div><div class="srcs">${b.doc.map(s=>`<button class="link">${s}</button>`).join('')}</div>`:'<div class="ev p"><i></i>Our estimate</div><p class="soft">We found no page that names this for him.</p>'}</div>
+ <p class="honest">Knob positions are a starting point. Refine them by ear with your own guitar.</p>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#side .hand').forEach(h=>h.style.transform=`rotate(${h.dataset.a}deg)`)));
+ last=part;
+}
+function buildDraft(){
+ const got={od:'From BOSS',amp:'POD patch notes',cab:'POD patch notes',fl:'From BOSS'}, now='d4';
+ const look={boost:'Boost, if he uses one',vol:'Volume pedal',d4:'Delays',d8:'Second delay',rev:'Reverb'};
+ $('#draft').innerHTML='<div class="heads"><span></span>'+PARTS.map(p=>`<div style="padding:15px 12px 0;font-weight:700;color:var(--graphite)">${p[0]}</div>`).join('')+'</div>'+
+ fams(b=>`<div class="sys"><div class="who still ${got[b.id]?'':'blank'}">${got[b.id]?art(b.art):'<span></span>'}<span><b>${got[b.id]?b.name:look[b.id]}</b>${got[b.id]?`<small>${b.model}</small>`:''}</span></div>`+
+  PARTS.map((p,i)=>`<div class="cell" ${i==0?'style="z-index:1"':''}>${got[b.id]?'<span class="n" style="top:23.5px"></span>':''}${i==0&&got[b.id]?`<span class="v" style="top:23.5px;white-space:nowrap;color:var(--ink)">${got[b.id]}</span>`:''}${i==0&&b.id==now?'<span class="pencil"></span>':''}</div>`).join('')+'</div>',-1)+
+ '<div class="key"><span><i></i>Found, with a source</span><span><i style="background:var(--wine)"></i>Being read now</span><span>Empty staves are still to find. Levels come last.</span></div>';
+ const tick='<svg viewBox="0 0 17 17" fill="none" stroke="#1e1a25" stroke-width="2.4"><path d="M2 9l4.500 4.500L15 3.500"/></svg>';
+ $('#steps').innerHTML=`<li>${tick}Matched the song<p>"Today Is the Day", Lincoln Brewster</p></li><li>${tick}Listened to the audio<p>120 bpm, brighter than most mixes</p></li>
+ <li>${tick}Ran 3 searches<p>Lincoln Brewster guitar rig<br>Lincoln Brewster POD patch Plexi<br>Today Is the Day guitar delay settings</p></li>
+ <li class="now"><svg viewBox="0 0 17 17" fill="#97204a"><circle cx="8.500" cy="8.500" r="5"/></svg><b>Reading pages, 3 of 4</b><p>Equipboard, read<br>BOSS, read</p><p style="color:var(--ink);font-weight:600">Roland, reading for delay settings</p><p>Fender, next</p></li>
+ <li class="next" style="padding-left:28px">Match each piece to a Helix model</li><li class="next">Set the four parts by level</li>`;
+}
+function buildMini(){
+ let h='',y=40;
+ RIG.forEach((b,r)=>{if(r&&b.fam!=RIG[r-1].fam)y+=7;
+  h+=`<path d="M0 ${y}H640" stroke="#b9b6c2"/>`;
+  b.on.forEach((o,i)=>{if(o)h+=`<rect x="${i*160}" y="${y-2.500-(b.set[0][1][i]-5)}" width="160" height="5" fill="${b.doc?'#1e1a25':'url(#pen)'}"/>`});y+=15});
+ const names=PARTS.map((p,i)=>`<text x="${i*160+8}" y="16" font-size="14" font-weight="700" fill="#1e1a25">${p[0]}</text>`).join('');
+ const bars=[0,1,2,3,4].map(i=>`<path d="M${Math.min(639,i*160+.8)} 26V184" stroke="#1e1a25" stroke-width="1.5"/>`).join('');
+ $('#mini').innerHTML=`<svg viewBox="0 0 640 186" role="img" aria-label="Which blocks play in each of the four parts"><defs><pattern id="pen" width="4.500" height="5" patternUnits="userSpaceOnUse" patternTransform="skewX(-25)"><rect width="4.500" height="5" fill="#fff"/><rect width="2" height="5" fill="#1e1a25"/></pattern></defs>${h}${bars}${names}</svg>`;
+}
+function go(n){if(!['home','research','rig'].includes(n))n='home';$$('.screen').forEach(e=>e.classList.toggle('on',e.id=='s-'+n));$$('.bar nav button').forEach(e=>e.dataset.go==n?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'))}
+buildScore();paint();buildDraft();buildMini();go(location.hash.slice(1));
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const c=e.target.closest('#score [data-part],#score [data-block]');
+ if(c){if(c.dataset.part!=null)part=+c.dataset.part;if(c.dataset.block)block=c.dataset.block;paint();return}
+ const s=e.target.closest('.seg button');if(s)$$('button',s.parentNode).forEach(x=>x.setAttribute('aria-pressed',x==s));
+});
+['dragover','drop'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
+$('#ask').addEventListener('submit',e=>{e.preventDefault();location.hash='research'});
+$('#save').addEventListener('click',()=>{$('#note').textContent='Patch saved'});
+</script>
+</body></html>

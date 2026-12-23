@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tonewright</title>
+<style>
+:root{
+  --plaster:#CFD8D4; --plaster-lo:#BECAC5; --oak:#B18C60; --walnut:#2C2723;
+  --rug:#21454D; --rug-lo:#18363D; --cable:#CE2F2A; --light:#FFE2A0;
+  --paper:#F1F4F1; --line:#C3CDC8; --ink:#182527; --ink2:#46585A; --lamp:#FFCB62;
+  --title:"Superclarendon","Rockwell",Georgia,serif;
+  --body:"Seravek","Avenir Next","Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--paper);overflow:hidden}
+body{font:400 15.5px/1.4 var(--body);color:var(--ink);width:1280px;height:820px;position:relative;margin:0 auto;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:#17525E;text-underline-offset:3px}
+h1,h2{font-family:var(--title);font-weight:400;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:700}
+:focus{outline:none}
+:focus-visible{outline:3px solid #0E6E83;outline-offset:3px;border-radius:4px}
+
+/* title bar */
+.bar{height:52px;display:flex;align-items:center;padding:0 16px 0 20px;background:var(--paper);border-bottom:1px solid var(--line);position:relative}
+.lights{display:flex;gap:8px;margin-right:26px}
+.lights i{width:12px;height:12px;border-radius:50%;background:#B4BFBA}
+.bar nav{display:flex;gap:4px;height:100%}
+.bar nav button{padding:0 12px;position:relative;color:var(--ink2);height:100%}
+.bar nav button[aria-current]{color:var(--ink);font-weight:700}
+.bar nav button[aria-current]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;background:var(--ink)}
+.song{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.song b{font-family:var(--title);font-weight:400;font-size:17px;margin-right:8px}
+.song span{color:var(--ink2)}
+.bar .end{margin-left:auto;display:flex;align-items:center;gap:16px;color:var(--ink2)}
+.btn{background:var(--rug);color:#fff;font-weight:700;border-radius:5px;padding:8px 18px;white-space:nowrap}
+.btn:hover{background:#2C5A64}
+.btn.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.btn.plain:hover{background:#E1E8E4}
+
+.screen{display:none;position:absolute;inset:52px 0 0 0}
+.screen.on{display:block}
+.stage{position:relative;height:440px;overflow:hidden;background:var(--plaster)}
+.stage>svg{display:block;width:1280px;height:100%}
+
+/* gear */
+.gear{cursor:pointer}
+.gear:focus{outline:none}
+.gear .ring{opacity:0}
+.gear:focus-visible .ring{opacity:1}
+.gear .body{transition:filter .25s}
+.gear.off .body{filter:saturate(.35) brightness(.62)}
+.gear:hover .body{filter:brightness(1.07)}
+.gear.off:hover .body{filter:saturate(.5) brightness(.75)}
+.k{transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.led{fill:#30261f;transition:fill .2s}
+.halo{opacity:0;transition:opacity .2s}
+.on>.body .led{fill:var(--lamp)} .on>.body .halo{opacity:.45}
+.tape{font:500 14px var(--body);fill:var(--ink);text-anchor:middle}
+/*light is a blend, so the rug pattern shows through*/
+.tp{transition:fill .2s}.gear[aria-pressed=true] .tp{fill:var(--lamp)}
+.sun.warm{mix-blend-mode:normal}
+.sun{mix-blend-mode:color-dodge;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+.pulse{stroke-dasharray:70 4000;stroke-dashoffset:70;opacity:0}
+.pulse.go{animation:run 1.1s ease-in-out}
+@keyframes run{0%{stroke-dashoffset:70;opacity:1}95%{opacity:1}100%{stroke-dashoffset:-2700;opacity:0}}
+
+/* on the wall: setup */
+.wall{position:absolute;top:44px}
+.wall p{font-weight:700;margin-bottom:6px}
+.pick{display:block;padding:3px 0 3px 24px;position:relative;text-align:left}
+.pick::before{content:"";position:absolute;left:1px;top:7px;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.pick[aria-checked=true]::before{box-shadow:inset 0 0 0 4px var(--ink);}
+.pick[aria-checked=true]{font-weight:700}
+
+/* stage lip */
+.lip{height:66px;background:var(--walnut);color:#F3EEE6;display:flex;align-items:stretch;padding:0 28px;border-top:5px solid #7C5D3D;position:relative}
+.snap{display:grid;grid-template-columns:44px auto;column-gap:11px;align-content:center;text-align:left;width:226px;padding-left:14px;color:#F3EEE6}
+.snap svg{grid-row:1/3;width:44px;height:38px}
+.snap b{font-size:16px;line-height:1.2;letter-spacing:.03em}
+.snap span{font-size:13.5px;line-height:1.25;color:#CFC6BA}
+.snap:hover{background:#3B342F}
+.snap[aria-checked=true]{background:var(--paper);color:var(--ink)}
+.snap[aria-checked=true] span{color:var(--ink2)}
+.snap .bulb{fill:#4b4038} .snap[aria-checked=true] .bulb{fill:#F0A91E}
+.lip :focus-visible{outline-color:var(--lamp);outline-offset:-4px}
+.tempo{margin-left:auto;align-self:center;text-align:right;line-height:1.25}
+.tempo b{font-size:18px}.tempo span{display:block;font-size:13.5px;color:#CFC6BA}
+
+/* dock */
+.dock{height:262px;display:grid;background:var(--paper)}
+.dock>section{padding:22px 24px 0}
+.dock>section+section{border-left:1px solid var(--line)}
+#rig .dock{grid-template-columns:690px 300px 1fr}
+#rig .dock>section:first-child{padding-left:42px}
+.head{display:flex;align-items:baseline;gap:12px}
+.head h2{font-size:23px;line-height:1.2;white-space:nowrap}
+.head p{color:var(--ink2);white-space:nowrap}
+.switch{margin-left:auto;display:flex;align-items:center;gap:8px;align-self:center}
+.switch i{width:38px;height:22px;border-radius:11px;background:#8C9A97;position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}
+.switch[aria-checked=true] i{background:var(--rug)} .switch[aria-checked=true] i::after{left:19px}
+.switch b{width:22px;text-align:left}
+.knobs{display:flex;margin:20px 0 0 -6px;height:140px}
+.knob{width:89px;text-align:center;touch-action:none;cursor:ns-resize}
+.knob svg{width:82px;height:77px;display:block;margin:0 auto}
+.knob b{display:block;font-size:20px;line-height:1.2}
+.knob span{font-size:14px;color:var(--ink2)}
+.note{color:var(--ink2);font-size:14px;margin-top:8px}
+.ev{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-weight:700}
+.ev svg{width:17px;height:17px}
+.why p{margin-top:7px}
+.cab{margin-top:9px;line-height:1.35}
+.cab a{font-weight:700}
+.cab p{font-size:14px;color:var(--ink2)}
+
+/* home */
+#home .stage{height:540px}
+.ask{position:absolute;left:290px;width:700px;top:62px;text-align:center}
+.ask h1{font-size:35px;line-height:1.2;margin-bottom:22px}
+.field{display:flex;background:#fff;border:2px solid var(--ink);border-radius:6px;height:60px;align-items:center;padding:0 7px 0 24px}
+.field:focus-within{box-shadow:0 0 0 3px #0E6E83}
+.field input{flex:1;border:0;background:none;font-size:19px;outline:none;min-width:0}
+.field input::placeholder{color:#55666A;opacity:1}
+.field .btn{height:44px;font-size:16px}
+.ask p{margin-top:12px;color:#2E4042}
+.drop{position:absolute;left:452px;top:392px;width:376px;text-align:center;color:#fff;font-size:15px;padding:6px}
+.drop b{display:block;font-size:19px}
+.drop span{color:#fff}
+.drop:hover b{text-decoration:underline;text-underline-offset:4px}
+.drop:focus-visible{outline-color:var(--light)}
+.shelf{border-top:5px solid #7C5D3D;height:228px;padding:20px 42px;display:grid;grid-template-columns:150px 670px 1fr;column-gap:20px}
+.shelf h2{font-size:22px}
+.rigcard{display:grid;grid-template-columns:450px 1fr;gap:22px;text-align:left;align-items:center;align-self:start}
+.rigcard .mini{height:157px;overflow:hidden;border:2px solid var(--ink);border-radius:3px;display:block}
+.rigcard .mini svg{width:446px;height:153px;display:block;pointer-events:none}
+.mini .tape,.mini .tp{display:none}
+.rigcard strong{font-family:var(--title);font-weight:400;font-size:20px;display:block;line-height:1.25;margin-bottom:5px}
+.rigcard em{font-style:normal;display:block;color:var(--ink2)}
+.rigcard u{display:inline-block;margin-top:12px;font-weight:700;text-underline-offset:3px}
+.rigcard:hover .mini{border-color:#0E6E83}
+.later{color:var(--ink2);border-left:1px solid var(--line);padding-left:28px;height:164px}
+.later b{color:var(--ink)} .later p{margin-top:4px;max-width:270px}
+
+/* research */
+.lip.work{align-items:center;padding:0 42px;gap:16px}
+.lip.work b{font-size:17px}
+.lip.work span{color:#CFC6BA}
+.lip .stop{margin-left:auto;background:var(--paper);color:var(--ink);font-weight:700;border-radius:5px;padding:8px 18px}
+.track{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#4A413A}
+.track i{display:block;height:100%;width:46%;background:var(--cable)}
+#research .dock{grid-template-columns:372px 430px 1fr}
+#research .dock>section:first-child{padding-left:42px}
+#research h3{margin-bottom:9px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:7px 18px}
+.facts dt{color:var(--ink2)} .facts dd{margin:0;font-weight:700}
+.steps,.pages{list-style:none;padding:0}
+.steps li{display:grid;grid-template-columns:26px 1fr;padding:3.5px 0}
+.steps svg{width:16px;height:16px;margin-top:3px}
+.steps .wait{color:var(--ink2)} .steps .now{font-weight:700}
+.pages li{padding:3px 0 7px;line-height:1.35}
+.pages span{display:block;color:var(--ink2);font-size:14px}
+.title-wall{position:absolute;left:42px;top:32px;width:380px}
+.title-wall h1{font-size:30px;line-height:1.15;margin-bottom:6px}
+.title-wall.r{left:862px;width:376px}
+.spin{animation:sp 1.4s linear infinite;transform-origin:8px 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+  <nav aria-label="Screens"><button data-go="home">Home</button><button data-go="research">Research</button><button data-go="rig">Rig</button></nav>
+  <div class="song" id="song"></div>
+  <div class="end"><span>Building for Helix Floor</span><button class="btn" id="save">Save patch</button></div>
+</header>
+
+<main>
+<section class="screen" id="home" aria-label="Home">
+  <div class="stage"><div id="homeStage"></div>
+    <form class="ask" id="ask"><h1><label for="q">What song are you playing?</label></h1>
+      <div class="field"><input id="q" autocomplete="off" placeholder="Song name, or a YouTube, Spotify or Apple Music link"><button class="btn">Find the rig</button></div>
+      <p>We look up the guitarist’s real gear and build a Helix patch from it.</p></form>
+    <button class="drop"><b>Drop an audio file here</b><span>or choose one from your Mac</span></button>
+  </div>
+  <div class="shelf"><h2>Saved rigs</h2>
+    <button class="rigcard" data-go="rig"><span class="mini" id="mini"></span><span><strong>Live lead rig</strong><em>Lincoln Brewster</em><em>Electric guitar</em><u>Open rig</u></span></button>
+    <div class="later"><b>Room for the next one</b><p>Every rig you build is kept here, ready to load onto your Helix. Mooer boards and other instruments will get their own shelf here.</p></div>
+  </div>
+</section>
+
+<section class="screen" id="research" aria-label="Research in progress">
+  <div class="stage"><div id="resStage"></div>
+    <div class="title-wall"><h1>Today Is the Day</h1><p>Lincoln Brewster</p></div>
+    <div class="title-wall r"><p>Gear takes its place as we find it.<br>Tape marks are still being looked up.</p></div>
+  </div>
+  <div class="lip work"><b role="status">Looking for his delays</b><span>3 of 9 pieces found</span><button class="stop" data-go="home">Stop research</button><div class="track"><i></i></div></div>
+  <div class="dock">
+    <section><h3>Measured from the audio</h3><dl class="facts"><dt>Tempo</dt><dd>120 bpm</dd><dt>Tone</dt><dd>Brighter than most mixes</dd><dt>Quarter note</dt><dd>500 ms</dd><dt>Dotted eighth</dt><dd>375 ms</dd></dl></section>
+    <section><h3>Steps</h3><ul class="steps" id="steps"></ul></section>
+    <section><h3>Reading now</h3><ul class="pages"><li>Equipboard<span>Lincoln Brewster’s guitars, amps and pedals</span></li><li>BOSS<span>Artist page, looking for delay settings</span></li><li>Roland<span>Interview about his live rig</span></li></ul></section>
+  </div>
+</section>
+
+<section class="screen" id="rig" aria-label="Rig">
+  <div class="stage"><div id="rigStage"></div>
+    <div class="wall" style="left:172px" role="radiogroup" aria-labelledby="pl"><p id="pl">Your pickups</p><button class="pick" role="radio" data-set="pickup" data-v="single">Single coil</button><button class="pick" role="radio" data-set="pickup" data-v="hum">Humbucker</button></div>
+    <div class="wall" style="left:906px" role="radiogroup" aria-labelledby="ol"><p id="ol">Your output</p><button class="pick" role="radio" data-set="output" data-v="pa">PA or headphones</button><button class="pick" role="radio" data-set="output" data-v="amp">Guitar amp</button></div>
+  </div>
+  <div class="lip"><div id="snaps" role="radiogroup" aria-label="Snapshots" style="display:flex"></div><div class="tempo"><b>120 bpm</b><span>Sets both delays</span></div></div>
+  <div class="dock">
+    <section><div class="head"><h2 id="dName"></h2><p id="dModel"></p><button class="switch" role="switch" id="dOn" aria-label="Block on"><b></b><i></i></button></div>
+      <div class="knobs" id="knobs"></div>
+      <p class="note">This is a starting point. Play it, then turn the knobs until it sounds right to you.</p></section>
+    <section class="why"><h3>Why it’s here</h3><p id="dWhy"></p><div class="ev" id="dEv"></div><p id="dSrc" style="margin:0"></p></section>
+    <section><h3>Free cabs found online</h3>
+      <div class="cab"><a href="#" data-x>Greenback 4x12, close 57</a><p>Nearest to the documented cab. A little brighter than the built-in one.</p></div>
+      <div class="cab"><a href="#" data-x>Greenback 4x12, room</a><p>Softer top end. Try it for CLEAN.</p></div></section>
+  </div>
+</section>
+</main>
+
+<script>
+const SN=['CLEAN','RHYTHM','LEAD','SOLO'], SD=['Delays and reverb','Amp and short delay','Overdrive in','Boost and overdrive'];
+const n1=v=>v.toFixed(1), pct=v=>Math.round(v*10)+'%';
+// each knob: [name, [value per snapshot, 0-10], formatter]
+const B={
+ boost:{n:'Clean boost',r:'Clean boost',m:'Kinky Boost',x:105,on:[0,0,0,1],k:[['Drive',[2,2,2,3.4],n1],['Level',[5,5,5,7.2],n1]],why:'Lifts the solo without adding much dirt. We found no named boost pedal, so this one is a guess from the recording.',ev:0},
+ vol:{n:'Volume pedal',r:'Volume pedal',m:'Volume Pedal',x:232,on:[1,1,1,1],k:[['Position',[8,9,10,10],pct]],why:'For swells and for riding your level under the singers.',ev:0},
+ od:{n:'Overdrive',r:'BOSS-style drive',m:'Stupor OD',x:359,on:[0,0,1,1],k:[['Drive',[3,3,4.6,5.8],n1],['Tone',[5,5,5.4,6],n1],['Level',[5,5,6.2,6.8],n1]],why:'His rig notes list a BOSS-style drive in front of the amp. We set it low so the amp does most of the work.',ev:1,s:'Equipboard, BOSS'},
+ amp:{n:'Marshall Plexi',r:'Marshall Plexi',m:'Brit Plexi Brt',x:560,on:[1,1,1,1],k:[['Drive',[2.4,4,5.2,6.1],n1],['Bass',[3.6,3.8,4.1,4.1],n1],['Mid',[5.2,6,6.8,7.4],n1],['Treble',[6.2,6,5.9,5.6],n1],['Presence',[5.8,5.5,5.5,5],n1],['Master',[8,8,8,8],n1],['Ch Vol',[7.4,6.8,6.5,7],n1]],why:'Brewster’s POD patch is described as a Plexi with Greenback 25s.',ev:1,s:'Equipboard, BOSS, Roland, Fender'},
+ cab:{n:'4x12 Greenback 25',r:'4x12 Greenback 25',m:'57 Dynamic mic',x:560,on:[1,1,1,1],k:[['Distance',[3,2,2,2],v=>n1(v)+' in'],['Low cut',[2.2,2.6,2.2,2],v=>Math.round(v*40)+' Hz'],['High cut',[6.4,6,5.6,5.8],v=>n1(v*1.25)+' k'],['Level',[6,6,6,6],n1]],why:'The same patch notes name Greenback 25s. The mic and its distance are our choice.',ev:1,s:'Equipboard, Roland'},
+ fl:{n:'Flanger',r:'Flanger',m:'Courtesan Flange',x:790,on:[0,0,0,0],k:[['Rate',[2,2,2,2],n1],['Depth',[4,4,4,4],n1],['Feedback',[3,3,3,3],n1],['Mix',[3.5,3.5,3.5,3.5],pct]],why:'Off in every snapshot. It’s here in case you want a light sweep on a lead line.',ev:0},
+ q:{n:'Quarter delay',r:'Quarter-note delay',m:'Simple Delay',x:917,on:[1,1,1,1],k:[['Time',[5,5,5,5],()=>'500 ms'],['Feedback',[2.5,1.5,3,3.8],pct],['Mix',[2,1.2,2.4,3.2],pct]],why:'One of two delays we hear on the recording, set from the 120 bpm tempo.',ev:0},
+ d8:{n:'Dotted-eighth',r:'Dotted-eighth delay',m:'Vintage Digital',x:1044,on:[1,0,1,1],k:[['Time',[3.8,3.8,3.8,3.8],()=>'375 ms'],['Feedback',[3.5,3,3,4],pct],['Mix',[3.4,2,2.2,3],pct]],why:'Gives the galloping repeats behind his lead lines.',ev:1,s:'BOSS, Roland'},
+ rv:{n:'Reverb',r:'Reverb',m:'Plateaux',x:1171,on:[1,1,1,1],k:[['Decay',[6,3,4.4,5.4],v=>n1(v*.8)+' s'],['Pre-delay',[3,2,3,4],v=>Math.round(v*10)+' ms'],['Mix',[3.6,1.4,2.2,2.8],pct]],why:'A bright plate, to match a mix that is brighter than most.',ev:0}
+};
+const ids=Object.keys(B);
+let snap=2, sel='amp', setup={pickup:'single',output:'pa'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ang=v=>-135+27*v;
+
+/* ---------- drawing ---------- */
+const kn=(i,x,y,r=9,c='#1d1d1d',p='#f2efe6')=>`<g transform="translate(${x} ${y}) scale(1 .86)"><ellipse cy="${r*.35}" rx="${r+1}" ry="${r+1}" fill="#000" opacity=".28"/><circle r="${r}" fill="${c}"/><circle r="${r*.68}" fill="#fff" opacity=".09"/><g class="k" data-i="${i}"><path d="M0 ${-r*.25}V${-r+1}" stroke="${p}" stroke-width="2.2" stroke-linecap="round"/></g></g>`;
+const led=(x,y)=>`<circle class="halo" cx="${x}" cy="${y}" r="9" fill="#FFCB62"/><ellipse class="led" cx="${x}" cy="${y}" rx="4" ry="3.6" stroke="#0005" />`;
+const foot=(x,y)=>`<ellipse cx="${x}" cy="${y+3}" rx="11" ry="8" fill="#0004"/><ellipse cx="${x}" cy="${y}" rx="10.5" ry="8.5" fill="#8f9694"/><ellipse cx="${x}" cy="${y-2}" rx="7.5" ry="5.8" fill="#dfe4e2"/>`;
+function box(w,h,c,lo,hi){const a=w/2,b=a-w*.055;
+ return `<path d="M${-a-3} 2H${a+12}L${a+6} 9H${-a+4}Z" fill="#0a1a1d" opacity=".5"/>
+ <path d="M${-a} -12V-1Q${-a} 2 ${-a+4} 2H${a-4}Q${a} 2 ${a} -1V-12Z" fill="${lo}"/>
+ <path d="M${-b+5} ${-h}H${b-5}Q${b} ${-h} ${b+.4} ${-h+5}L${a} -14Q${a} -10 ${a-5} -10H${-a+5}Q${-a} -10 ${-a} -14L${-b-.4} ${-h+5}Q${-b} ${-h} ${-b+5} ${-h}Z" fill="${c}"/>
+ <path d="M${-b+5} ${-h+1.2}H${b-5}" stroke="${hi}" stroke-width="2" stroke-linecap="round"/><path d="M${-a+5} -10.6H${a-5}" stroke="${hi}" stroke-width="1.4" opacity=".7"/>`}
+const PED={
+ boost:()=>box(66,108,'#E6E5D8','#A9A895','#FFFFFF')+kn(0,-15,-84)+kn(1,15,-84)+`<path d="M-24 -62H24" stroke="#21454D" stroke-width="3"/>`+led(0,-50)+foot(0,-29),
+ vol:()=>box(74,120,'#A7AFAD','#6E7775','#E6EBE9')+`<path d="M-27 -112H27L31 -20H-31Z" fill="#23292A"/><g stroke="#4a5354" stroke-width="3">${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${-22-i*.4} ${-104+i*9.6}H${22+i*.4}"/>`).join('')}</g><g class="tread"><rect x="-31" y="-5" width="62" height="5" rx="2.5" fill="#E6EBE9"/></g><circle class="led" cx="0" cy="-15.5" r="3"/>`,
+ od:()=>box(78,112,'#E0A42C','#9B6A12','#F8D078')+`<path d="M-34 -104H34L35 -70H-35Z" fill="#2a2a26"/>`+kn(0,-22,-88,8.5,'#0e0e0e')+kn(1,0,-88,8.5,'#0e0e0e')+kn(2,22,-88,8.5,'#0e0e0e')+led(0,-62)+`<path d="M-31 -52H31L33 -18H-33Z" fill="#33322d"/><path d="M-26 -45H26M-27 -38H27M-27 -31H27M-28 -24H28" stroke="#57554c" stroke-width="2.4"/>`,
+ fl:()=>box(92,108,'#8D7FB4','#564A7B','#C4BAE0')+kn(0,-30,-86,8)+kn(1,-10,-86,8)+kn(2,10,-86,8)+kn(3,30,-86,8)+`<path d="M-32 -58q8 -10 16 0t16 0t16 0t16 0" fill="none" stroke="#EDE8FA" stroke-width="2.6"/>`+led(-22,-32)+foot(4,-30),
+ q:()=>box(82,110,'#3E7D61','#214D3A','#86BFA4')+`<rect x="-26" y="-103" width="52" height="19" rx="2" fill="#10211b"/><text y="-89" text-anchor="middle" font-size="13" font-weight="700" fill="#FFD98A">500</text>`+kn(1,-15,-67,8.5)+kn(2,15,-67,8.5)+led(0,-48)+foot(0,-29),
+ d8:()=>box(82,110,'#D2DBDD','#8B989B','#FFFFFF')+`<rect x="-26" y="-103" width="52" height="19" rx="2" fill="#152427"/><text y="-89" text-anchor="middle" font-size="13" font-weight="700" fill="#FFD98A">375</text>`+kn(1,-15,-67,8.5,'#21454D')+kn(2,15,-67,8.5,'#21454D')+led(0,-48)+foot(0,-29),
+ rv:()=>box(96,110,'#5C93B8','#335F7F','#A9CFE6')+kn(0,-28,-88)+kn(1,0,-88)+kn(2,28,-88)+`<g stroke="#E7F3FA" stroke-width="2.4" stroke-linecap="round"><path d="M-30 -67V-51M-20 -65V-53M-10 -63.500V-54.500M0 -62V-56M10 -61V-57M20 -60V-58"/></g>`+led(-24,-30)+foot(4,-30)
+};
+const W={boost:66,vol:74,od:78,fl:92,q:82,d8:82,rv:96};
+const tapeW={boost:90,vol:100,od:82,fl:84,q:104,d8:108,rv:66};
+const tape=(x,y,w,t,c='#F4F4EC')=>`<g transform="rotate(-.6 ${x} ${y})"><path class="tp" d="M${x-w/2} ${y-11}l${w} 0l-2 4l2 4l-2 4l2 4l-2 6h${-w}l2 -5l-2 -4l2 -5l-2 -4z" fill="${c}"/><text class="tape" x="${x}" y="${y+4.5}">${t}</text></g>`;
+const ring=(x,y,w,h)=>`<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="#FFE2A0" stroke-width="4"/>`;
+
+function wallFloor(H,hy,vx=640){ // room with boards running to a vanishing point
+ let s=`<rect width="1280" height="${hy}" fill="#CFD8D4"/>`;
+ const ar=(x,w,t)=>`<path d="M${x-w} ${hy}V${t+w}A${w} ${w} 0 0 1 ${x+w} ${t+w}V${hy}Z" fill="#C2CDC8"/><path d="M${x-w} ${hy}V${t+w}A${w} ${w} 0 0 1 ${x+w} ${t+w}" fill="none" stroke="#E2E9E5" stroke-width="3"/>`;
+ s+=ar(H>500?640:560,H>500?430:168,H>500?24:8);
+ s+=`<rect y="${hy-13}" width="1280" height="13" fill="#E6ECE8"/><rect y="${hy-1}" width="1280" height="${H-hy+1}" fill="#B18C60"/>`;
+ const tone=['#B18C60','#AA855A','#B69166','#A98359','#B38E63'];
+ for(let i=-24;i<24;i++){const a=vx+i*46,b=a+46,f=x=>vx+(x-vx)*2.1;
+  s+=`<path d="M${a} ${hy}H${b}L${f(b)} ${H}H${f(a)}Z" fill="${tone[(i*7+200)%5]}" stroke="#8E6C46" stroke-width="1"/>`;
+  const t=((i*37+4000)%10)/10,y=hy+(H-hy)*t,g=x=>x+(f(x)-x)*t; s+=`<path d="M${g(a)} ${y}H${g(b)}" stroke="#8E6C46" stroke-width="1.4"/>`}
+ return s+`<rect y="${hy}" width="1280" height="9" fill="#5e452b" opacity=".35"/>`}
+function rug(x1,x2,X1,X2,t,b){ // trapezoid rug with woven border
+ const p=(u,v)=>{const y=t+(b-t)*Math.pow(v,1.12),l=x1+(X1-x1)*v,r=x2+(X2-x2)*v;return [l+(r-l)*u,y]};
+ const q=(u0,v0,u1,v1)=>'M'+[p(u0,v0),p(u1,v0),p(u1,v1),p(u0,v1)].map(a=>a.map(n=>n.toFixed(1)).join(' ')).join('L')+'Z';
+ let s='';for(let i=0;i<=26;i++){const a=p(0,i/26),c=p(1,i/26);s+=`M${a[0]+2} ${a[1]}l-11 2M${c[0]-2} ${c[1]}l11 2`}
+ s=`<path d="${s}" stroke="#E7E2D2" stroke-width="2.4"/><path d="${q(0,0,1,1)}" fill="#21454D"/><path d="${q(.012,.05,.988,.95)}" fill="none" stroke="#E0C98F" stroke-width="2"/><path d="${q(.034,.145,.966,.845)}" fill="#1B3B43" stroke="#7F2430" stroke-width="5"/>`;
+ const n=Math.round((x2-x1)/27);for(const v of [.098,.9])for(let i=1;i<n;i++){const [x,y]=p(.015+i*.97/n,v),k=v>.5?1.15:.85;s+=`<path d="M${x-6*k} ${y}L${x} ${y-4*k}L${x+6*k} ${y}L${x} ${y+4*k}Z" fill="${i%2?'#E0C98F':'#9C3040'}"/>`}
+ return s}
+const PANES="M-64 30H-4V-34H-64ZM4 30H64V-34H4ZM-61 -41H-4V-96H-61ZM4 -41H61V-96H4ZM-58 -103H-4V-146C-34 -142 -54 -126 -58 -103ZM4 -103H58C54 -126 34 -142 4 -146Z";
+const sun=(x,y,k)=>`<g class="sun" style="transform:translate(${x}px,${y}px) scale(${k})"><path transform="skewX(-16)" d="${PANES}" fill="#6E6248"/></g><g class="sun warm" style="transform:translate(${x}px,${y}px) scale(${k})"><path transform="skewX(-16)" d="${PANES}" fill="#FFDF9A" opacity=".2"/></g>`;
+function guitar(hum){return `<g class="gtr"><path d="M-30 6L-6 -80M30 6L6 -80" stroke="#2c2723" stroke-width="5" stroke-linecap="round"/><ellipse cy="6" rx="46" ry="6" fill="#3d2b18" opacity=".35"/>
+ <path d="M-5 -196H5L6 -80H-6Z" fill="#D9B57C"/><path d="M-5 -196L-9 -232Q-8 -243 2 -241L10 -236Q13 -228 5 -222L6 -196Z" fill="#D9B57C"/><g fill="#8c9391"><circle cx="-8.5" cy="-206" r="2.4"/><circle cx="-9.500" cy="-214" r="2.4"/><circle cx="-10.500" cy="-222" r="2.4"/><circle cx="-11" cy="-230" r="2.4"/></g><path d="${[0,1,2,3,4,5,6,7,8,9].map(i=>`M-5.500 ${-186+i*11-(i*i*.25)}H5.500`).join('')}" stroke="#8a6a3c" stroke-width="1.2"/>
+ <path d="M-8 -92C-14 -108 -30 -112 -33 -98C-35 -84 -24 -76 -27 -60C-30 -46 -40 -38 -38 -20C-35 0 -14 2 2 1C22 1 38 -4 38 -24C38 -42 26 -48 25 -62C24 -74 32 -82 29 -93C26 -103 13 -101 8 -90L7 -84H-7Z" fill="#2E6F86"/><path d="M-8 -84C-18 -82 -20 -66 -18 -50C-18 -36 -22 -26 -12 -20C2 -14 22 -12 26 -26C28 -38 14 -44 14 -58V-84Z" fill="#F4F4EC"/>
+ <g>${hum?`<rect x="-11" y="-76" width="22" height="12" rx="1.500" fill="#23292A"/><rect x="-11" y="-40" width="22" height="12" rx="1.500" fill="#23292A"/><path d="M-9 -70H9M-9 -34H9" stroke="#C9CFCD" stroke-width="1.500"/>`:`<rect x="-10" y="-74" width="20" height="6" rx="3" fill="#23292A"/><rect x="-10" y="-57" width="20" height="6" rx="3" fill="#23292A"/><rect x="-10" y="-40" width="20" height="6" rx="3" fill="#23292A" transform="rotate(-9 0 -37)"/>`}</g>
+ <rect x="-10" y="-23" width="20" height="5" rx="1" fill="#aeb6b3"/><path d="M-2.500 -232V-20M0 -232V-20M2.500 -232V-20" stroke="#fff" stroke-width=".6" opacity=".7"/><circle cx="19" cy="-30" r="3" fill="#23292A"/><circle cx="22" cy="-20" r="3" fill="#23292A"/></g>`}
+const pa=()=>`<ellipse cy="4" rx="44" ry="6" fill="#3d2b18" opacity=".35"/><path d="M0 -110V-18M0 -34L-34 4M0 -34L34 4M0 -30V2" stroke="#2c2723" stroke-width="5" stroke-linecap="round"/><path d="M-38 -222H38L34 -100H-34Z" fill="#2B3234"/><path d="M-31 -215H31L28 -107H-28Z" fill="#414B4D"/><rect x="-21" y="-208" width="42" height="26" rx="2" fill="#23292A"/><rect x="-10" y="-201" width="20" height="12" fill="#59666A"/><circle cy="-145" r="26" fill="#23292A"/><circle cy="-145" r="18" fill="#59666A"/><circle cy="-145" r="7" fill="#23292A"/>`;
+const combo=()=>`<ellipse cy="4" rx="64" ry="6" fill="#3d2b18" opacity=".35"/><rect x="-56" y="-112" width="112" height="114" rx="5" fill="#7A5B3C"/><rect x="-49" y="-92" width="98" height="86" fill="#D8CBA8"/><rect x="-49" y="-106" width="98" height="11" fill="#2C2723"/><circle cy="-48" r="33" fill="#C4B58D"/><g fill="#E6E5D8"><circle cx="-36" cy="-100.500" r="3"/><circle cx="-22" cy="-100.500" r="3"/><circle cx="-8" cy="-100.500" r="3"/></g><path d="M-14 -113Q0 -124 14 -113" fill="none" stroke="#2C2723" stroke-width="4"/>`;
+
+const amp=()=>`<g transform="translate(560 0)"><rect x="-104" y="22" width="208" height="76" rx="6" fill="#272625"/><rect x="-97" y="29" width="194" height="62" rx="3" fill="none" stroke="#EDE9DC" stroke-width="2"/><rect x="-94" y="32" width="188" height="30" fill="#D2A94E"/><rect x="-94" y="62" width="188" height="26" fill="#3a3834"/><path d="M-22 22Q0 10 22 22" fill="none" stroke="#272625" stroke-width="6"/>${[0,1,2,3,4,5,6].map(i=>kn(i,-64+i*21.500,46,8)).join('')}<circle cx="-84" cy="47" r="4" fill="#23292A"/><circle class="halo" cx="85" cy="47" r="9" fill="#fff"/><circle class="led" cx="85" cy="47" r="4.500"/></g>`;
+const cab=()=>`<ellipse cx="572" cy="276" rx="124" ry="10" fill="#3d2b18" opacity=".45"/><g transform="translate(560 0)"><rect x="-108" y="101" width="216" height="174" rx="6" fill="#272625"/><rect x="-99" y="110" width="198" height="156" fill="#8C8A7E"/><rect x="-99" y="110" width="198" height="156" fill="url(#cloth)"/><g fill="#2a2926" opacity=".35"><circle cx="-49" cy="150" r="36"/><circle cx="49" cy="150" r="36"/><circle cx="-49" cy="227" r="36"/><circle cx="49" cy="227" r="36"/></g><rect x="-99" y="110" width="198" height="156" fill="none" stroke="#EDE9DC" stroke-width="2"/><g fill="#15202a"><rect x="-104" y="273" width="18" height="6"/><rect x="86" y="273" width="18" height="6"/></g></g>`;
+const mic=()=>`<g><ellipse cx="690" cy="300" rx="20" ry="5" fill="#15202a"/><path d="M690 299V222L662 214" stroke="#15202a" stroke-width="4" fill="none" stroke-linejoin="round"/><g transform="translate(664 214) rotate(14)"><rect x="-14" y="-6" width="30" height="12" rx="2" fill="#4b5557"/><rect x="-28" y="-8" width="15" height="16" rx="4" fill="#B9C1BF"/></g></g>`;
+const FY=390; // pedal front edge
+const C1=`M${104} 224C70 250 22 262 22 300C22 336 46 338 72 338`;
+const mid=ids.filter(i=>PED[i]).map(i=>[B[i].x-W[i]/2,B[i].x+W[i]/2]);
+const hop=(a,b)=>`L${a} 336C${a+16} 338 ${a+8} 374 ${(a+b)/2} 374S${b-16} 338 ${b} 336`;
+const CABLE=C1+hop(mid[0][1],mid[1][0])+hop(mid[1][1],mid[2][0])+`L${mid[2][1]} 336C436 338 428 296 434 250S426 92 444 62S462 47 474 47`;
+const SPK=`M650 84C688 84 690 128 664 132`;
+const CAB2=`M678 217C706 226 712 252 706 276S700 336 ${mid[3][0]} 336`+hop(mid[3][1],mid[4][0])+hop(mid[4][1],mid[5][0])+hop(mid[5][1],mid[6][0]);
+const OUT=`M${mid[6][1]} 336C1262 338 1262 290 1244 258S1222 190 1207 134`;
+const wire=d=>`<path d="${d}" transform="translate(2 5)" stroke="#0a1a1d" stroke-width="6" opacity=".35" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#CE2F2A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="${d}" transform="translate(-1 -1.300)" stroke="#F08A7E" stroke-width="1.500" fill="none"/>`;
+const plug=(x,y)=>`<rect x="${x-6}" y="${y-5}" width="12" height="10" rx="2" fill="#B9C1BF" stroke="#3b4546"/>`;
+const mark=(x,w,h,c='#F4F4EC')=>`<path d="M${-w*.44} ${-h}h20M${-w*.44} ${-h}l-2.500 22M${w*.44} ${-h}h-20M${w*.44} ${-h}l2.500 22M${-w/2} 0h20M${-w/2} 0l2 -22M${w/2} 0h-20M${w/2} 0l-2 -22" transform="translate(${x} ${FY})" stroke="${c}" stroke-width="5" fill="none"/>`;
+const gear=(id,inner,act)=>`<g class="gear on" ${act?`data-b="${id}" tabindex="0" role="button"`:''}>${inner}</g>`;
+
+function rigSVG(mode){const act=mode=='rig',res=mode=='res',found=id=>!res||['od','amp','cab'].includes(id);
+ let s=`<svg viewBox="0 0 1280 440" ${act?'role="group" aria-label="Signal chain, guitar to output"':'aria-hidden="true"'}><defs><pattern id="cloth" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H2.500V2.500H0ZM2.500 2.500H5V5H2.500Z" fill="#6d6b61"/></pattern></defs>`+wallFloor(440,176)+rug(64,1216,16,1264,256,436);
+ const a=res?'q':sel; s+=sunFor(a);
+ if(res)s+='';
+ else s+=wire(CABLE)+wire(OUT);
+ if(!res)s+=`<g transform="translate(104 246)" class="gwrap">${guitar(false)}</g><g transform="translate(1176 240)" class="owrap">${pa()}</g>`;
+ else s+=`<g transform="translate(104 246)" opacity="0"></g>`;
+ s+=gear('amp',`<g class="body">${amp()}</g>`+tape(560,76,112,'Marshall Plexi')+ring(451,12,218,90),act);
+ s+=gear('cab',`<g class="body">${cab()}</g>`+tape(560,189,134,'4x12 Greenback 25')+(res?'':'')+ring(447,97,226,184),act);
+ s+=(res?wire(`M401 336C436 338 428 296 434 250S426 92 444 62S462 47 474 47`)+wire(SPK):wire(CAB2)+wire(SPK)+(act?`<path class="pulse" d="${CABLE}" stroke="#FFE9B8" stroke-width="5" fill="none" stroke-linecap="round"/><path class="pulse p2" d="${CAB2}" stroke="#FFE9B8" stroke-width="5" fill="none" stroke-linecap="round"/>`:'')+mic());
+ for(const id of ids)if(PED[id]){const b=B[id],w=W[id];
+  if(found(id))s+=gear(id,(res?plug(b.x+w/2+3,336):plug(b.x-w/2-3,336)+plug(b.x+w/2+3,336))+`<g class="body" transform="translate(${b.x} ${FY})">${PED[id]()}</g><g class="lab">${tape(b.x,413,tapeW[id],b.n)}</g>`+ring(b.x-w/2-7,FY-128,w+14,164),act);
+  else s+=mark(b.x,w,108,id=='q'||id=='d8'?'#FFF3D0':'#AFC2C0')+`<text x="${b.x}" y="340" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">${({boost:'Boost',vol:'Volume',fl:'Flanger',q:'Delay',d8:'Delay',rv:'Reverb'})[id]}</text>`}
+ return s+'</svg>'}
+function sunPos(id){return id=='amp'||id=='cab'?[545,418,1.35]:[B[id].x,400,1.06]}
+const sunFor=id=>sun(...sunPos(id));
+
+function homeSVG(){return `<svg viewBox="0 0 1280 540" aria-hidden="true">`+wallFloor(540,296)+rug(380,900,310,970,352,516)+
+ `${sun(690,508,"2.2,.84")}`+
+ `<g stroke="#F4F4EC" stroke-width="6" fill="none"><path d="M452 384h34M452 384l-9 22M828 384h-34M828 384l9 22M424 482h38M424 482l8 -22M856 482h-38M856 482l-8 -22"/></g>`+
+ wire('M164 392C110 420 60 440 92 474S250 500 300 452S330 330 272 250S236 170 286 169')+plug(288,169)+
+ `<g transform="translate(160 424) scale(1.500)">${guitar(false)}</g><g transform="translate(1126 420) scale(1.350)">${pa()}</g></svg>`}
+
+/* ---------- state ---------- */
+const on=id=>!!B[id].on[snap];
+function paint(svg){for(const g of svg.querySelectorAll('.gear[data-b]')){const id=g.dataset.b,b=B[id],o=on(id);
+  g.classList.toggle('on',o);g.classList.toggle('off',!o);g.setAttribute('aria-pressed',id==sel);
+  g.setAttribute('aria-label',`${b.r}, ${o?'on':'off'}`);
+  g.querySelectorAll('.k').forEach(k=>k.style.transform=`rotate(${ang(b.k[k.dataset.i][1][snap])}deg)`);
+  const t=g.querySelector('.lab text');if(t)t.textContent=b.n+(o?'':', off');
+  const p=g.querySelector('.lab path');if(p){const w=tapeW[id]+(o?0:26);p.parentNode.innerHTML=tape(b.x,413,w,b.n+(o?'':', off'),o?'#F4F4EC':'#A9B8B6').replace(/^<g[^>]*>|<\/g>$/g,'')}
+  const tr=g.querySelector('.tread');if(tr)tr.style.transform=`translateY(${-(b.k[0][1][snap]-8)}px)`}
+ const [x,y,k]=sunPos(sel);svg.querySelectorAll('.sun').forEach(e=>e.style.transform=`translate(${x}px,${y}px) scale(${k})`)}
+const arc=(v)=>{const p=a=>{a=(a-90)*Math.PI/180;return [33+27*Math.cos(a),33+27*Math.sin(a)].map(n=>n.toFixed(2)).join(' ')};return `M${p(-135)}A27 27 0 ${v>6.67?1:0} 1 ${p(ang(v))}`};
+function knobSVG(v){return `<svg viewBox="0 0 66 62" aria-hidden="true"><path d="${arc(10)}" stroke="#C3CDC8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${arc(Math.max(v,.01))}" stroke="#21454D" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="33" cy="33" r="20" fill="#1d1d1d"/><circle cx="33" cy="33" r="14" fill="#33383a"/><path transform="rotate(${ang(v)} 33 33)" d="M33 25V15" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`}
+function dock(){const b=B[sel],o=on(sel);
+ $('#dName').textContent=b.r;$('#dModel').textContent=sel=='cab'?'with '+b.m:'as '+b.m+' on Helix';
+ const s=$('#dOn');s.setAttribute('aria-checked',o);s.firstElementChild.textContent=o?'On':'Off';
+ $('#knobs').innerHTML=b.k.map((k,i)=>{const v=k[1][snap];return `<div class="knob" role="slider" tabindex="0" data-i="${i}" aria-label="${k[0]}" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${v}" aria-valuetext="${k[2](v)}">${knobSVG(v)}<b>${k[2](v)}</b><span>${k[0]}</span></div>`}).join('');
+ $('#dWhy').textContent=b.why;
+ $('#dEv').innerHTML=(b.ev?'<svg viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.500" cy="8.500" r="8" fill="#21454D"/><path d="M4.800 8.800l2.500 2.500l4.800 -5.300" stroke="#fff" stroke-width="2" fill="none"/></svg>Documented':'<svg viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.500" cy="8.500" r="7" fill="none" stroke="#46585A" stroke-width="2" stroke-dasharray="3 2.500"/></svg>Our estimate');
+ $('#dSrc').innerHTML=b.ev?b.s.split(', ').map(x=>`<a href="#" data-x>${x}</a>`).join(', '):'No source names this one. Trust your ear over ours.'}
+function snaps(){$('#snaps').innerHTML=SN.map((n,i)=>`<button class="snap" role="radio" aria-checked="${i==snap}" data-s="${i}"><svg viewBox="0 0 44 38" aria-hidden="true"><ellipse cx="22" cy="24" rx="19" ry="12" fill="#6d7573"/><ellipse cx="22" cy="21" rx="19" ry="12" fill="#A9B1AF"/><ellipse cx="22" cy="15" rx="12.500" ry="9" fill="#7c8583"/><ellipse cx="22" cy="12" rx="12.500" ry="9" fill="#E6EBE9"/><circle class="bulb" cx="37" cy="7" r="4.500"/></svg><b>${n}</b><span>${SD[i]}</span></button>`).join('')}
+function sync(){paint($('#rigStage svg'));dock()}
+function setupPaint(){$$('.pick').forEach(p=>p.setAttribute('aria-checked',setup[p.dataset.set]==p.dataset.v));$('#rigStage .gwrap').innerHTML=guitar(setup.pickup=='hum');$('#rigStage .owrap').innerHTML=setup.output=='pa'?pa():combo()}
+
+$('#rigStage').innerHTML=rigSVG('rig');$('#resStage').innerHTML=rigSVG('res');$('#homeStage').innerHTML=homeSVG();
+snaps();sync();
+$('#mini').innerHTML=$('#rigStage').innerHTML.replace(/ (tabindex|role|data-b|aria-[a-z]+|class="pulse[^"]*")="[^"]*"/g,'').replace('<svg','<svg aria-hidden="true"');
+setupPaint();
+const ic={done:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.500l4 4l8 -9" stroke="#21454D" stroke-width="2.500" fill="none"/></svg>',now:'<svg class="spin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 1 -6 6" stroke="#CE2F2A" stroke-width="2.500" fill="none"/></svg>',wait:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.500" fill="#8C9A97"/></svg>'};
+$('#steps').innerHTML=[['done','Found the song and its guitarist'],['done','Measured tempo and brightness'],['done','Ran 6 searches for his live rig'],['now','Reading 3 of 11 pages'],['wait','Match each piece to a Helix block'],['wait','Set the knobs and four snapshots']].map(([c,t])=>`<li class="${c}">${ic[c]}<span>${t}</span></li>`).join('');
+
+/* ---------- events ---------- */
+const go=s=>{location.hash=s};
+function show(){const s=['home','research','rig'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ $$('.screen').forEach(e=>e.classList.toggle('on',e.id==s));
+ $$('.bar nav button').forEach(b=>b.dataset.go==s?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('#song').innerHTML=s=='rig'?'<b>Today Is the Day</b><span>Lincoln Brewster</span>':'';$('#save').style.display=s=='rig'?'':'none'}
+addEventListener('hashchange',show);show();
+const choose=id=>{sel=id;sync()};
+function setSnap(i){snap=i;snaps();sync();$$('.pulse').forEach(p=>{p.classList.remove('go');p.getBoundingClientRect();p.classList.add('go')})}
+function setKnob(i,v){B[sel].k[i][1][snap]=Math.min(10,Math.max(0,Math.round(v*10)/10));sync()}
+document.addEventListener('click',e=>{const t=e.target;let m;
+ if(m=t.closest('[data-x]'))return e.preventDefault();
+ if(m=t.closest('[data-go]'))return go(m.dataset.go);
+ if(m=t.closest('[data-b]'))return choose(m.dataset.b);
+ if(m=t.closest('.snap'))return setSnap(+m.dataset.s);
+ if(m=t.closest('.pick')){setup[m.dataset.set]=m.dataset.v;return setupPaint()}
+ if(t.closest('#dOn')){B[sel].on[snap]=on(sel)?0:1;return sync()}
+ if(t.closest('#save')){$('#save').textContent='Patch saved';setTimeout(()=>$('#save').textContent='Save patch',1600)}});
+document.addEventListener('keydown',e=>{const a=document.activeElement,d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+ if(a.dataset&&a.dataset.b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();return choose(a.dataset.b)}
+ if(!d)return;
+ if(a.classList.contains('knob')){e.preventDefault();const i=+a.dataset.i;setKnob(i,B[sel].k[i][1][snap]+d*.1);$$('.knob')[i].focus()}
+ else if(a.classList.contains('snap')){e.preventDefault();setSnap((snap+d+4)%4);$$('.snap')[snap].focus()}
+ else if(a.dataset.b){e.preventDefault();const i=(ids.indexOf(a.dataset.b)+d+9)%9;$(`#rigStage [data-b=${ids[i]}]`).focus();choose(ids[i])}});
+let drag=null;
+document.addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(k){e.preventDefault();const i=+k.dataset.i;k.focus();drag={i,y:e.clientY,v:B[sel].k[i][1][snap]}}});
+addEventListener('pointermove',e=>{if(drag)setKnob(drag.i,drag.v+(drag.y-e.clientY)/16)});
+addEventListener('pointerup',()=>drag=null);
+$('#ask').addEventListener('submit',e=>{e.preventDefault();go('research')});
+</script>
+</body>
+</html>

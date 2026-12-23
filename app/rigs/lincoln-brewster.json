@@ -1,0 +1,383 @@
+{
+  "id": "lincoln-brewster",
+  "instrument": "electric-guitar",
+  "artist": "Lincoln Brewster",
+  "song": "",
+  "title": "Main live rig",
+  "summary": "A Strat into a bright Plexi-style amp and Greenback cab, with delay always close by. He ran Line 6 gear straight to the PA live, which suits your Helix well.",
+  "tempo": 120,
+  "pickups": "single",
+  "patchName": "Lincoln Brewster",
+  "chain": [
+    {
+      "id": "comp",
+      "role": "Compressor",
+      "gear": "Teletronix LA-2A style compressor",
+      "evidence": "estimate",
+      "reason": "Our addition, not from a source. It evens out clean picking, and starts switched off.",
+      "sources": [],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_CompressorLAStudioComp",
+        "params": {
+          "PeakReduction": 0.42,
+          "Gain": 0.5,
+          "Mix": 0.7
+        }
+      }
+    },
+    {
+      "id": "boost",
+      "label": "Solo Boost",
+      "role": "Solo boost",
+      "gear": "Push/push mid boost in his signature Strat",
+      "evidence": "documented",
+      "reason": "His Strat has a switch that lifts the mids and volume for solos. Your guitar may not, so this block does that job.",
+      "sources": [
+        "fender"
+      ],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_EQParametric",
+        "params": {
+          "MidFreq": 800,
+          "MidQ": 0.7,
+          "MidGain": 4,
+          "Level": 2.5
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "role": "Volume pedal",
+      "gear": "Volume pedal",
+      "evidence": "estimate",
+      "reason": "Put here so you can swell into clean parts with expression pedal 2.",
+      "sources": [],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_VolPanVol",
+        "params": {
+          "Pedal": 1
+        },
+        "pedal": {
+          "param": "Pedal",
+          "controller": 2,
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "drive",
+      "role": "Overdrive",
+      "gear": "BOSS BD-2 Blues Driver",
+      "evidence": "documented",
+      "reason": "The BD-2 is the one he says he’d pick for distortion. Helix has no BD-2 model, so this uses a similar open, low-gain overdrive.",
+      "sources": [
+        "boss",
+        "roland"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_DistTeemah",
+        "params": {
+          "Gain": 0.38,
+          "Bass": 0.45,
+          "Treble": 0.42,
+          "Level": 0.66
+        }
+      }
+    },
+    {
+      "id": "amp",
+      "role": "Amp",
+      "gear": "Plexi Variac Marshall, as a Line 6 model",
+      "evidence": "documented",
+      "reason": "He says this is the model he runs and that he worked hard on it in the studio. Brit P75 Brt is the Plexi we chose in Helix.",
+      "sources": [
+        "equipboard",
+        "customtone"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_AmpBritP75Brt",
+        "params": {
+          "Drive": 0.42,
+          "Bass": 0.42,
+          "Mid": 0.62,
+          "Treble": 0.52,
+          "Presence": 0.48,
+          "ChVol": 0.55,
+          "Master": 0.85
+        }
+      }
+    },
+    {
+      "id": "cab",
+      "role": "Cab",
+      "gear": "4x12 with Celestion Greenback 25s and an SM57",
+      "evidence": "documented",
+      "reason": "He names Greenback 25s with an SM57. The mic distance and the cuts are our estimate.",
+      "sources": [
+        "equipboard"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_CabMicIr_4x12Greenback25",
+        "params": {
+          "Mic": 0,
+          "Position": 0.3,
+          "Distance": 2,
+          "Angle": 0,
+          "LowCut": 90,
+          "HighCut": 7500
+        }
+      }
+    },
+    {
+      "id": "flanger",
+      "role": "Flanger",
+      "gear": "BOSS BF-3 Flanger",
+      "evidence": "documented",
+      "reason": "On the board he planned with BOSS pedals. It starts switched off, ready for intros and fills.",
+      "sources": [
+        "roland"
+      ],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_FlangerCourtesanFlange",
+        "params": {
+          "Rate": 0.25,
+          "Range": 0.55,
+          "Color": 0.4,
+          "Mix": 0.35
+        }
+      }
+    },
+    {
+      "id": "chorus",
+      "role": "Chorus",
+      "gear": "BOSS CE-1 Chorus Ensemble",
+      "evidence": "estimate",
+      "reason": "Our addition, not from a source. A light shimmer for clean parts, and it starts switched off.",
+      "sources": [],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_Chorus70sChorus",
+        "params": {
+          "ChorusIntensity": 0.35,
+          "Mix": 0.4
+        }
+      }
+    },
+    {
+      "id": "quarter",
+      "label": "Quarter Delay",
+      "role": "Quarter-note delay",
+      "gear": "BOSS DD-3 Digital Delay",
+      "evidence": "documented",
+      "reason": "The DD-3 is the pedal he’d keep alongside his drive. This one repeats on the beat to thicken solos.",
+      "sources": [
+        "boss"
+      ],
+      "enabled": false,
+      "helix": {
+        "model": "HD2_DelayVintageDigitalV2",
+        "params": {
+          "TempoSync1": true,
+          "SyncSelect1": 6,
+          "Feedback": 0.3,
+          "Mix": 0.2
+        },
+        "trails": true
+      }
+    },
+    {
+      "id": "dotted",
+      "label": "Dotted Delay",
+      "role": "Dotted-eighth delay",
+      "gear": "BOSS DD-3, later a Strymon DIG",
+      "evidence": "documented",
+      "reason": "Delay is at the centre of his sound. The dotted-eighth timing is our choice for modern worship parts.",
+      "sources": [
+        "boss",
+        "equipboard"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "HD2_DelayVintageDigitalV2",
+        "stereo": true,
+        "params": {
+          "TempoSync1": true,
+          "SyncSelect1": 8,
+          "Feedback": 0.36,
+          "Mix": 0.25
+        },
+        "trails": true
+      }
+    },
+    {
+      "id": "reverb",
+      "role": "Reverb",
+      "gear": "BOSS RV-5, later a Neunaber Illumine",
+      "evidence": "documented",
+      "reason": "A reverb pedal turns up on his earlier and 2025 boards. The hall size here is our choice.",
+      "sources": [
+        "roland",
+        "equipboard"
+      ],
+      "enabled": true,
+      "helix": {
+        "model": "VIC_ReverbRotating",
+        "stereo": true,
+        "params": {
+          "Decay": 3.2,
+          "Predelay": 0.03,
+          "Mix": 0.22,
+          "LowCut": 180,
+          "HighCut": 5500
+        },
+        "trails": true
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "name": "CLEAN",
+      "note": "Sparkle for verses and swells",
+      "blocks": {
+        "boost": false,
+        "drive": false,
+        "quarter": false,
+        "dotted": true
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.22,
+          "ChVol": 0.72
+        },
+        "dotted": {
+          "Mix": 0.26
+        },
+        "reverb": {
+          "Mix": 0.3
+        }
+      }
+    },
+    {
+      "name": "RHYTHM",
+      "note": "Tight crunch for choruses and riffs",
+      "blocks": {
+        "boost": false,
+        "drive": false,
+        "quarter": false,
+        "dotted": true
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.46,
+          "ChVol": 0.56
+        },
+        "dotted": {
+          "Mix": 0.15
+        },
+        "reverb": {
+          "Mix": 0.16
+        }
+      }
+    },
+    {
+      "name": "LEAD",
+      "note": "Singing lines over the band",
+      "blocks": {
+        "boost": false,
+        "drive": true,
+        "quarter": false,
+        "dotted": true
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.46,
+          "ChVol": 0.58
+        },
+        "dotted": {
+          "Mix": 0.3
+        },
+        "reverb": {
+          "Mix": 0.22
+        }
+      }
+    },
+    {
+      "name": "SOLO",
+      "note": "More mids, more sustain, on-beat delay",
+      "blocks": {
+        "boost": true,
+        "drive": true,
+        "quarter": true,
+        "dotted": false
+      },
+      "params": {
+        "amp": {
+          "Drive": 0.54,
+          "ChVol": 0.6
+        },
+        "dotted": {
+          "Mix": 0.2
+        },
+        "reverb": {
+          "Mix": 0.22
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "equipboard",
+      "title": "Equipboard: Lincoln Brewster’s gear",
+      "url": "https://equipboard.com/pros/lincoln-brewster",
+      "says": "In his own words, a Plexi Variac Marshall model with Greenback 25s and an SM57"
+    },
+    {
+      "id": "boss",
+      "title": "BOSS Users Group interview",
+      "url": "https://www.boss.info/us/community/boss_users_group/791/",
+      "says": "Picks the BD-2 for distortion and the DD-3 as the other pedal he’d keep"
+    },
+    {
+      "id": "roland",
+      "title": "Roland Users Group interview",
+      "url": "https://www.roland.com/us/community/roland_users_group/41/",
+      "says": "Planned a board with a BD-2, BF-3, DD-3 and RV-5"
+    },
+    {
+      "id": "fender",
+      "title": "Fender: Lincoln Brewster Stratocaster",
+      "url": "https://fender.com/products/lincoln-brewster-stratocaster",
+      "says": "DiMarzio Area pickups and a preamp with mid boost"
+    },
+    {
+      "id": "customtone",
+      "title": "Line 6 CustomTone: “Lincoln Brewster Main”",
+      "url": "https://line6.com/customtone/tone/216938/",
+      "says": "Brit P-75 Brt amp, from a search listing. Not confirmed on the page itself"
+    }
+  ],
+  "cabs": [
+    {
+      "title": "Celestion Greenback, Marshall 1960TV 4x12, SM57",
+      "author": "OutmodedElectronics",
+      "url": "https://www.tone3000.com/tones/celestion-greenback-marshall-1960tv-4x12-sm57-45022",
+      "why": "Same speakers and mic he names. Start with the 1.75in file.",
+      "terms": "TONE3000 account needed"
+    },
+    {
+      "title": "UK Greenback, Marshall 1960TV 4x12, M201",
+      "author": "OutmodedElectronics",
+      "url": "https://www.tone3000.com/tones/uk-greenback-marshall-1960tv-4x12-m201-75087",
+      "why": "Same cab, a little softer on top.",
+      "terms": "TONE3000 account needed"
+    }
+  ]
+}

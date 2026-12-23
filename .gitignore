@@ -1,0 +1,14 @@
+# Build output. The finished patches are kept.
+build/*
+!build/patches/
+.DS_Store
+
+# Local tools and saved test rigs
+.playwright-mcp/
+.tokenwise/
+dev/.rigs/
+.env*
+
+# Personal presets and other people's material
+reference/
+design/screens/3-song.jpg

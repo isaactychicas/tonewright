@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tonewright",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["TONEWRIGHT_FAKE_CLAUDE=1", "node", "dev/server.mjs"],
+      "port": 4173
+    }
+  ]
+}
